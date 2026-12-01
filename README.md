@@ -28,17 +28,19 @@ Implemented in source (automated compilation verified; in-game testing still pen
 
 - A selectable custom world type.
 - A deterministic climate-field biome provider using existing 1.12.2 biomes.
-- A deterministic 3D terrain-density field that creates broad continental elevation, mountain belts, ridges, and smaller volume-dependent surface detail. Its surface profile is applied to vanilla-generated columns, while the normal vertical range is preserved.
+- A deterministic 3D terrain-density field with substantially taller, rougher mountain ranges and sharper peaks.
+- Rocky overhang shelves extending from steep mountain faces.
+- Sparse, irregular floating islands generated consistently across chunk borders.
 - An automated GitHub Actions build workflow.
 
-The current density pass is an intermediate step, not a complete 1.18 terrain engine: it uses a 3D density field to determine the surface profile, but applies that profile by shifting vanilla-generated columns. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials. The next stages will move towards volumetric terrain shaping, then add rivers and larger 3D caves.
+The current terrain system is still an intermediate step, not a complete 1.18 terrain engine. It reshapes vanilla-generated columns, then adds separate 3D rock shelves and floating-island volumes. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials. The next stages will improve volumetric mountain shaping, then add rivers and larger 3D caves.
 
 ## Planned implementation
 
 1. [Source added; build/test pending] Register a selectable custom world type.
 2. [Source added; build/test pending] Generate large-scale climate fields and broad biome regions using existing 1.12.2 biomes.
 3. [First pass added; build/test pending] Add broad rolling terrain and mountain ridges within the existing height limit.
-4. [First density-field pass added; build/test pending] Use a 3D density field for broad terrain profiles, then extend it to volumetric shaping, deep valleys, and smoother transitions.
+4. [Initial pass added; build/test pending] Improve volumetric mountain shaping, overhang continuity, and deep valleys.
 5. Implement modern-style river placement and expanded 3D cave carving.
 6. Integrate and test 1.12.2-compatible surface rules, ores, lakes, and structures.
 7. Compile and test in a Forge 1.12.2 client/server environment; then tune chunk borders, spawn areas, and performance.
