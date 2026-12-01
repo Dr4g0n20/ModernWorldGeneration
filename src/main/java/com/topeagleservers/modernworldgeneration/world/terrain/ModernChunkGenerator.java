@@ -30,7 +30,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                 int worldX = (chunkX << 4) + localX;
                 int worldZ = (chunkZ << 4) + localZ;
                 // Leave fully submerged columns alone so ocean surfaces remain level.
-                int topY = chunk.getHeightValue(localX, localZ);
+                int topY = Math.min(255, chunk.getHeightValue(localX, localZ));
                 if (topY <= 64) {
                     continue;
                 }
