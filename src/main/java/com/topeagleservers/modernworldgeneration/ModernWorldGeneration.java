@@ -2,6 +2,7 @@ package com.topeagleservers.modernworldgeneration;
 
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
 
 @Mod(
     modid = ModernWorldGeneration.MODID,
@@ -16,6 +17,7 @@ public class ModernWorldGeneration {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // The custom world type and generator will be registered here.
+        // Loading this class registers the custom world type with Minecraft.
+        ModernWorldType.INSTANCE.getName();
     }
 }
