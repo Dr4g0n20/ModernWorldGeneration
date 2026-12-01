@@ -8,7 +8,6 @@ import net.minecraft.init.Biomes;
 import net.minecraft.world.storage.WorldInfo;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -91,16 +90,16 @@ public class ModernBiomeProvider extends BiomeProvider {
     @Nullable
     @Override
     public BlockPos findBiomePosition(int x, int z, int range, List<Biome> biomes, Random random) {
-        List<BlockPos> matches = new ArrayList<BlockPos>();
-        int step = 8;
-        for (int dz = -range; dz <= range; dz += step) {
-            for (int dx = -range; dx <= range; dx += step) {
-                if (biomes.contains(biomeAt(x + dx, z + dz))) {
-                    matches.add(new BlockPos(x + dx, 0, z + dz));
-                }
+        // Use bounded random probes: structure biome searches can cover thousands
+        // of blocks, so scanning every point would be unnecessarily expensive.
+        for (int attempt = 0; attempt < 96; attempt++) {
+            int sampleX = x + random.nextInt(range * 2 + 1) - range;
+            int sampleZ = z + random.nextInt(range * 2 + 1) - range;
+            if (biomes.contains(biomeAt(sampleX, sampleZ))) {
+                return new BlockPos(sampleX, 0, sampleZ);
             }
         }
-        return matches.isEmpty() ? null : matches.get(random.nextInt(matches.size()));
+        return null;
     }
 
     private Biome biomeAt(int x, int z) {
