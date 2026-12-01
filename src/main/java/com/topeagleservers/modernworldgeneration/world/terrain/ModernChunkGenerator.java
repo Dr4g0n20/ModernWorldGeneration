@@ -136,9 +136,9 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     private void addFloatingIslands(Chunk chunk, int chunkX, int chunkZ) {
         int startX = chunkX << 4;
         int startZ = chunkZ << 4;
-        int firstCellX = Math.floorDiv(startX - 28, ISLAND_GRID_SIZE);
+        int firstCellX = Math.floorDiv(startX - 57, ISLAND_GRID_SIZE);
         int lastCellX = Math.floorDiv(startX + 15 + 28, ISLAND_GRID_SIZE);
-        int firstCellZ = Math.floorDiv(startZ - 28, ISLAND_GRID_SIZE);
+        int firstCellZ = Math.floorDiv(startZ - 57, ISLAND_GRID_SIZE);
         int lastCellZ = Math.floorDiv(startZ + 15 + 28, ISLAND_GRID_SIZE);
 
         for (int cellZ = firstCellZ; cellZ <= lastCellZ; cellZ++) {
