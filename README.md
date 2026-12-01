@@ -24,16 +24,16 @@ The target is an approximation of the 1.18 generation style, not a byte-for-byte
 - Java: 8
 - Build system: ForgeGradle 2.3
 
-The initial repository setup is in place. The custom biome provider, terrain noise, chunk generator, and cave carver still need to be implemented and tested.
+The first development milestone is now committed: a selectable custom world type and a deterministic, climate-field biome provider that creates much larger biome regions than the default 1.12.2 layout. The chunk terrain still uses the vanilla 1.12.2 generator at this stage, so modern mountain shapes, rivers, and 3D caves are not implemented yet. This is source code in development, not a tested playable release.
 
 ## Planned implementation
 
-1. Register a selectable custom world type so users can choose the generator when creating a world.
-2. Implement large-scale biome climate fields and biome region placement.
+1. [Implemented, not yet compiled/tested] Register a selectable custom world type.
+2. [Implemented, not yet compiled/tested] Generate large-scale climate fields and broad biome regions using existing 1.12.2 biomes.
 3. Implement 1.18-inspired terrain density/noise for mountains, valleys, lowlands, and coastlines.
-4. Implement 3D cave carving and underground chambers.
+4. Implement modern-style river placement and 3D cave carving.
 5. Integrate 1.12.2-compatible surface rules, ores, lakes, and structures.
-6. Test chunk borders, spawn areas, performance, and multiplayer compatibility.
+6. Compile and test in a Forge 1.12.2 client/server environment; then tune chunk borders, spawn areas, and performance.
 
 ## Installation (when a release is available)
 
