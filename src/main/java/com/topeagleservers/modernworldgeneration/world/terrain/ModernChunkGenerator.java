@@ -30,14 +30,15 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                 int worldX = (chunkX << 4) + localX;
                 int worldZ = (chunkZ << 4) + localZ;
                 // Leave fully submerged columns alone so ocean surfaces remain level.
-                if (chunk.getHeightValue(localX, localZ) <= 63) {
+                int topY = chunk.getHeightValue(localX, localZ);
+                if (topY <= 64) {
                     continue;
                 }
 
                 int offset = elevationOffset(worldX, worldZ);
 
                 if (offset != 0) {
-                    shiftColumn(chunk, worldX, worldZ, offset);
+                    shiftColumn(chunk, worldX, worldZ, offset, topY);
                 }
             }
         }
@@ -67,24 +68,25 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
      * Moves the generated column while leaving the bottom six layers untouched.
      * A positive offset raises the terrain; a negative offset lowers it.
      */
-    private void shiftColumn(Chunk chunk, int worldX, int worldZ, int offset) {
+    private void shiftColumn(Chunk chunk, int worldX, int worldZ, int offset, int topY) {
         final int minY = 6;
         final int maxY = 255;
-        if (offset > 0 && offset > maxY - minY) offset = maxY - minY;
-        if (offset < 0 && offset < minY - maxY) offset = minY - maxY;
+        if (offset > 0 && offset > maxY - topY) offset = maxY - topY;
+        if (offset < 0 && offset < minY - topY) offset = minY - topY;
+        int clearToY = Math.max(topY, topY + offset);
 
         net.minecraft.block.state.IBlockState[] original =
-            new net.minecraft.block.state.IBlockState[maxY - minY + 1];
+            new net.minecraft.block.state.IBlockState[topY - minY + 1];
 
-        for (int y = minY; y <= maxY; y++) {
+        for (int y = minY; y <= topY; y++) {
             original[y - minY] = chunk.getBlockState(new BlockPos(worldX, y, worldZ));
         }
 
-        for (int y = minY; y <= maxY; y++) {
+        for (int y = minY; y <= clearToY; y++) {
             chunk.setBlockState(new BlockPos(worldX, y, worldZ), Blocks.AIR.getDefaultState());
         }
 
-        for (int y = minY; y <= maxY; y++) {
+        for (int y = minY; y <= topY; y++) {
             int targetY = y + offset;
             if (targetY >= minY && targetY <= maxY) {
                 chunk.setBlockState(new BlockPos(worldX, targetY, worldZ), original[y - minY]);
