@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "modernworldgeneration",
+    "name": "Modern World Generation",
+    "description": "Modern-inspired Overworld terrain generation for Minecraft 1.12.2, using existing blocks and items.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://github.com/Dr4g0n20/ModernWorldGeneration",
+    "authorList": ["TopEagleServers"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
