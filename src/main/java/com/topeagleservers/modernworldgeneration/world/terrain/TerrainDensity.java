@@ -55,9 +55,9 @@ public class TerrainDensity {
         double ridges = Math.pow(clamp((ridgeField - 0.38) / 0.62, 0.0, 1.0), 1.4);
 
         double baseHeight = 69.0
-            + continentalness * 17.0
-            - erosion * 5.0
-            + mountainMask * ridges * 78.0;
+            + continentalness * 22.0
+            - erosion * 8.0
+            + mountainMask * ridges * 112.0;
 
         double detail = noise3D(
             x * 0.012,
@@ -66,7 +66,7 @@ public class TerrainDensity {
             0x4F1BBCDC1L
         );
 
-        return baseHeight - y + detail * 9.0;
+        return baseHeight - y + detail * 14.0;
     }
 
     private double noise3D(double x, double y, double z, long salt) {
