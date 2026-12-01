@@ -29,6 +29,11 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
             for (int localX = 0; localX < 16; localX++) {
                 int worldX = (chunkX << 4) + localX;
                 int worldZ = (chunkZ << 4) + localZ;
+                // Leave fully submerged columns alone so ocean surfaces remain level.
+                if (chunk.getHeightValue(localX, localZ) <= 63) {
+                    continue;
+                }
+
                 int offset = elevationOffset(worldX, worldZ);
 
                 if (offset != 0) {
