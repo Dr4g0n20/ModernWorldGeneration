@@ -33,7 +33,7 @@ Implemented in source (automated compilation verified; in-game testing still pen
 - Sparse, irregular floating islands generated consistently across chunk borders.
 - An automated GitHub Actions build workflow.
 
-The current terrain system is still an intermediate step, not a complete 1.18 terrain engine. It reshapes vanilla-generated columns, then adds separate 3D rock shelves and floating-island volumes. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials. The next stages will improve volumetric mountain shaping, then add rivers and larger 3D caves.
+The current terrain system is still an intermediate step, not a complete 1.18 terrain engine. It reshapes vanilla-generated columns, then adds 3D density-based rock formations with irregular cavities and floating-island volumes. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials. The next stages will improve volumetric mountain shaping, then add rivers and larger 3D caves.
 
 ## Planned implementation
 
