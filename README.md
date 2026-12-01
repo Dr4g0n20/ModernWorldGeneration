@@ -24,16 +24,24 @@ The target is an approximation of the 1.18 generation style, not a byte-for-byte
 - Java: 8
 - Build system: ForgeGradle 2.3
 
-The first development milestone is now committed: a selectable custom world type and a deterministic, climate-field biome provider that creates much larger biome regions than the default 1.12.2 layout. The chunk terrain still uses the vanilla 1.12.2 generator at this stage, so modern mountain shapes, rivers, and 3D caves are not implemented yet. This is source code in development, not a tested playable release.
+Implemented in source (not yet verified by a successful build or in-game test):
+
+- A selectable custom world type.
+- A deterministic climate-field biome provider using existing 1.12.2 biomes.
+- A first terrain-shaping pass that adds broad rolling elevation and ridged uplifts to vanilla-generated columns. It keeps the normal vertical range and leaves fully submerged columns alone to help preserve ocean level.
+- An automated GitHub Actions build workflow.
+
+The current terrain pass is deliberately an intermediate step, not a complete 1.18 terrain engine. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials. The next stages will replace this column-uplift approximation with a more complete density-based terrain system, then add rivers and larger 3D caves.
 
 ## Planned implementation
 
-1. [Implemented, not yet compiled/tested] Register a selectable custom world type.
-2. [Implemented, not yet compiled/tested] Generate large-scale climate fields and broad biome regions using existing 1.12.2 biomes.
-3. Implement 1.18-inspired terrain density/noise for mountains, valleys, lowlands, and coastlines.
-4. Implement modern-style river placement and 3D cave carving.
-5. Integrate 1.12.2-compatible surface rules, ores, lakes, and structures.
-6. Compile and test in a Forge 1.12.2 client/server environment; then tune chunk borders, spawn areas, and performance.
+1. [Source added; build/test pending] Register a selectable custom world type.
+2. [Source added; build/test pending] Generate large-scale climate fields and broad biome regions using existing 1.12.2 biomes.
+3. [First pass added; build/test pending] Add broad rolling terrain and mountain ridges within the existing height limit.
+4. Implement density-based terrain shaping, deep valleys, and smoother transitions.
+5. Implement modern-style river placement and expanded 3D cave carving.
+6. Integrate and test 1.12.2-compatible surface rules, ores, lakes, and structures.
+7. Compile and test in a Forge 1.12.2 client/server environment; then tune chunk borders, spawn areas, and performance.
 
 ## Installation (when a release is available)
 
