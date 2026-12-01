@@ -16,6 +16,7 @@ import net.minecraft.world.gen.ChunkGeneratorOverworld;
  */
 public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     private static final int OVERHANG_RADIUS = 6;
+    private static final int VOLUMETRIC_RADIUS = 10;
     private static final int ISLAND_GRID_SIZE = 112;
 
     private final TerrainDensity terrainDensity;
@@ -54,7 +55,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
             }
         }
 
-        addOverhangShelves(chunk, chunkX, chunkZ, heights);
+        addVolumetricOverhangs(chunk, chunkX, chunkZ, heights);
         addFloatingIslands(chunk, chunkX, chunkZ);
 
         chunk.generateSkylightMap();
@@ -126,6 +127,130 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                 }
             }
         }
+    }
+
+    /**
+     * Builds irregular 3D rock masses along steep mountain faces. Unlike the
+     * old flat shelves, this pass samples a continuous density field in X/Y/Z,
+     * leaving pockets and tunnels through some of the overhanging formations.
+     */
+    private void addVolumetricOverhangs(Chunk chunk, int chunkX, int chunkZ, int[][] heights) {
+        int startX = chunkX << 4;
+        int startZ = chunkZ << 4;
+        int border = VOLUMETRIC_RADIUS;
+        int width = 16 + border * 2;
+        int[][] surrounding = new int[width][width];
+
+        // Include a border so the same density field continues across chunks.
+        for (int z = 0; z < width; z++) {
+            for (int x = 0; x < width; x++) {
+                surrounding[x][z] = terrainDensity.getSurfaceHeight(
+                    startX + x - border, startZ + z - border
+                );
+            }
+        }
+
+        for (int localZ = 0; localZ < 16; localZ++) {
+            for (int localX = 0; localX < 16; localX++) {
+                int baseHeight = heights[localX][localZ];
+                if (baseHeight <= 64) {
+                    continue;
+                }
+
+                int nearbyPeak = baseHeight;
+                for (int dz = -border; dz <= border; dz++) {
+                    for (int dx = -border; dx <= border; dx++) {
+                        if (dx * dx + dz * dz > border * border) {
+                            continue;
+                        }
+                        nearbyPeak = Math.max(nearbyPeak,
+                            surrounding[localX + border + dx][localZ + border + dz]);
+                    }
+                }
+
+                int relief = nearbyPeak - baseHeight;
+                if (relief < 20 || relief > 78) {
+                    continue;
+                }
+
+                int worldX = startX + localX;
+                int worldZ = startZ + localZ;
+                double ledgeVariation = noise3D(
+                    worldX * 0.045, nearbyPeak * 0.035, worldZ * 0.045,
+                    0x71A5B39DL
+                );
+                int ledgeTop = nearbyPeak - 6 + (int) Math.round(ledgeVariation * 3.0);
+                int verticalRadius = 5 + Math.min(6, relief / 10);
+                int minY = Math.max(baseHeight + 2, ledgeTop - verticalRadius);
+                int maxY = Math.min(250, ledgeTop + 2);
+
+                for (int y = minY; y <= maxY; y++) {
+                    double vertical = 1.0 - Math.abs(
+                        (y - (ledgeTop - 1)) / (double) (verticalRadius + 2)
+                    );
+                    double broadNoise = noise3D(
+                        worldX * 0.055, y * 0.075, worldZ * 0.055, 0x2C1B3C6DL
+                    );
+                    double detailNoise = noise3D(
+                        worldX * 0.14, y * 0.18, worldZ * 0.14, 0x6D2B79F5L
+                    );
+                    double density = vertical + broadNoise * 0.48 + detailNoise * 0.20 - 0.48;
+                    if (density <= 0.0) {
+                        continue;
+                    }
+
+                    // Carve irregular voids through the added rock. Since this
+                    // only affects newly placed blocks, vanilla caves and ores
+                    // in the original terrain remain untouched.
+                    double cavity = noise3D(
+                        worldX * 0.085, y * 0.11, worldZ * 0.085, 0x4A71C3D9L
+                    );
+                    if (cavity > 0.52 && y < ledgeTop) {
+                        continue;
+                    }
+
+                    BlockPos pos = new BlockPos(worldX, y, worldZ);
+                    if (chunk.getBlockState(pos).getBlock() == Blocks.AIR) {
+                        chunk.setBlockState(pos, Blocks.STONE.getDefaultState());
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Smooth deterministic 3D value noise used by the volumetric rock pass.
+     */
+    private double noise3D(double x, double y, double z, long salt) {
+        int x0 = floor(x);
+        int y0 = floor(y);
+        int z0 = floor(z);
+        double tx = fade(x - x0);
+        double ty = fade(y - y0);
+        double tz = fade(z - z0);
+
+        double x00 = lerp(hashNoise(x0, y0, z0, salt),
+            hashNoise(x0 + 1, y0, z0, salt), tx);
+        double x10 = lerp(hashNoise(x0, y0 + 1, z0, salt),
+            hashNoise(x0 + 1, y0 + 1, z0, salt), tx);
+        double x01 = lerp(hashNoise(x0, y0, z0 + 1, salt),
+            hashNoise(x0 + 1, y0, z0 + 1, salt), tx);
+        double x11 = lerp(hashNoise(x0, y0 + 1, z0 + 1, salt),
+            hashNoise(x0 + 1, y0 + 1, z0 + 1, salt), tx);
+        return lerp(lerp(x00, x10, ty), lerp(x01, x11, ty), tz);
+    }
+
+    private static int floor(double value) {
+        int result = (int) value;
+        return value < result ? result - 1 : result;
+    }
+
+    private static double fade(double value) {
+        return value * value * value * (value * (value * 6.0 - 15.0) + 10.0);
+    }
+
+    private static double lerp(double a, double b, double amount) {
+        return a + (b - a) * amount;
     }
 
     /**
