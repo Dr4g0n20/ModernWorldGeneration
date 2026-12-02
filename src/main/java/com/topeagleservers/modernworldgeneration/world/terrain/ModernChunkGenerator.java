@@ -143,8 +143,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     }
 
     private boolean isCaveStone(net.minecraft.block.Block block) {
-        return block == Blocks.STONE || block == Blocks.DIRT || block == Blocks.GRAVEL
-            || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+        return block == Blocks.STONE || block == Blocks.DIRT || block == Blocks.GRAVEL;
     }
 
     /**
