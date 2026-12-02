@@ -81,16 +81,16 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                     ^ ((long) sourceZ * 132897987541L)
                     ^ 0x6A09E667F3BCC909L);
                 Random random = new Random(caveSeed);
-                int systems = 1 + random.nextInt(3);
+                int systems = 2 + random.nextInt(3);
 
                 for (int system = 0; system < systems; system++) {
                     double x = sourceX * 16 + random.nextInt(16);
-                    double y = 9 + random.nextInt(47);
+                    double y = 8 + random.nextInt(61);
                     double z = sourceZ * 16 + random.nextInt(16);
                     double yaw = random.nextDouble() * Math.PI * 2.0;
                     double pitch = (random.nextDouble() - 0.5) * 0.35;
-                    int length = 28 + random.nextInt(45);
-                    double radius = 2.2 + random.nextDouble() * 2.0;
+                    int length = 36 + random.nextInt(53);
+                    double radius = 3.0 + random.nextDouble() * 2.2;
 
                     for (int step = 0; step < length; step++) {
                         yaw += (random.nextDouble() - 0.5) * 0.28;
@@ -98,10 +98,10 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                         pitch = Math.max(-0.32, Math.min(0.32, pitch));
                         x += Math.cos(yaw) * 1.35;
                         z += Math.sin(yaw) * 1.35;
-                        y = Math.max(7.0, Math.min(58.0, y + pitch * 1.5));
+                        y = Math.max(6.0, Math.min(78.0, y + pitch * 1.7));
 
-                        double chamber = step % 17 == 0 && random.nextInt(4) == 0
-                            ? 1.8 + random.nextDouble() * 1.5 : 1.0;
+                        double chamber = step % 13 == 0 && random.nextInt(3) == 0
+                            ? 2.0 + random.nextDouble() * 1.3 : 1.0;
                         double radiusX = radius * chamber;
                         double radiusY = radius * (0.75 + random.nextDouble() * 0.35) * chamber;
                         double radiusZ = radius * chamber;
@@ -120,7 +120,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         int minZ = Math.max(chunkZ << 4, (int) Math.floor(centerZ - radiusZ));
         int maxZ = Math.min((chunkZ << 4) + 15, (int) Math.ceil(centerZ + radiusZ));
         int minY = Math.max(6, (int) Math.floor(centerY - radiusY));
-        int maxY = Math.min(62, (int) Math.ceil(centerY + radiusY));
+        int maxY = Math.min(82, (int) Math.ceil(centerY + radiusY));
 
         for (int worldZ = minZ; worldZ <= maxZ; worldZ++) {
             for (int worldX = minX; worldX <= maxX; worldX++) {
@@ -162,13 +162,13 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
             ^ ((long) chunkZ * 132897987541L)
             ^ 0x510E527FADE682D1L));
 
-        addExtraOre(Blocks.COAL_ORE, 17, 8, 0, 128, random, chunkX, chunkZ);
-        addExtraOre(Blocks.IRON_ORE, 9, 5, 0, 64, random, chunkX, chunkZ);
-        addExtraOre(Blocks.GOLD_ORE, 9, 2, 0, 32, random, chunkX, chunkZ);
-        addExtraOre(Blocks.REDSTONE_ORE, 8, 4, 0, 16, random, chunkX, chunkZ);
-        addExtraOre(Blocks.DIAMOND_ORE, 8, 1, 0, 16, random, chunkX, chunkZ);
-        addExtraOre(Blocks.LAPIS_ORE, 7, 1, 0, 32, random, chunkX, chunkZ);
-        addExtraOre(Blocks.EMERALD_ORE, 1, 1, 4, 32, random, chunkX, chunkZ);
+        addExtraOre(Blocks.COAL_ORE, 17, 13, 0, 128, random, chunkX, chunkZ);
+        addExtraOre(Blocks.IRON_ORE, 9, 8, 0, 64, random, chunkX, chunkZ);
+        addExtraOre(Blocks.GOLD_ORE, 9, 4, 0, 32, random, chunkX, chunkZ);
+        addExtraOre(Blocks.REDSTONE_ORE, 8, 7, 0, 16, random, chunkX, chunkZ);
+        addExtraOre(Blocks.DIAMOND_ORE, 8, 2, 0, 16, random, chunkX, chunkZ);
+        addExtraOre(Blocks.LAPIS_ORE, 7, 2, 0, 32, random, chunkX, chunkZ);
+        addExtraOre(Blocks.EMERALD_ORE, 1, 2, 4, 32, random, chunkX, chunkZ);
     }
 
     private void addExtraOre(net.minecraft.block.Block ore, int veinSize, int attempts,
