@@ -5,6 +5,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChunkGeneratorOverworld;
+import net.minecraft.world.gen.feature.WorldGenMinable;
+
+import java.util.Random;
 
 /**
  * Applies rugged terrain, rocky overhang shelves and floating islands to
@@ -21,11 +24,13 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
 
     private final TerrainDensity terrainDensity;
     private final long terrainSeed;
+    private final World world;
 
     public ModernChunkGenerator(World world, long seed, boolean mapFeaturesEnabled, String generatorOptions) {
         super(world, seed, mapFeaturesEnabled, generatorOptions);
         this.terrainDensity = new TerrainDensity(seed);
         this.terrainSeed = seed;
+        this.world = world;
     }
 
     @Override
@@ -55,11 +60,127 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
             }
         }
 
+        carveLargerCaves(chunk, chunkX, chunkZ);
         addVolumetricOverhangs(chunk, chunkX, chunkZ, heights);
         addFloatingIslands(chunk, chunkX, chunkZ);
 
         chunk.generateSkylightMap();
         return chunk;
+    }
+
+    /**
+     * Adds larger, deterministic cave tunnels and chambers. Each source chunk
+     * contributes to a 3x3 neighborhood, and carving is clipped to the chunk
+     * currently being generated so tunnel paths remain consistent at borders.
+     */
+    private void carveLargerCaves(Chunk chunk, int chunkX, int chunkZ) {
+        for (int sourceZ = chunkZ - 1; sourceZ <= chunkZ + 1; sourceZ++) {
+            for (int sourceX = chunkX - 1; sourceX <= chunkX + 1; sourceX++) {
+                long caveSeed = mix(terrainSeed
+                    ^ ((long) sourceX * 341873128712L)
+                    ^ ((long) sourceZ * 132897987541L)
+                    ^ 0x6A09E667F3BCC909L);
+                Random random = new Random(caveSeed);
+                int systems = 1 + random.nextInt(3);
+
+                for (int system = 0; system < systems; system++) {
+                    double x = sourceX * 16 + random.nextInt(16);
+                    double y = 9 + random.nextInt(47);
+                    double z = sourceZ * 16 + random.nextInt(16);
+                    double yaw = random.nextDouble() * Math.PI * 2.0;
+                    double pitch = (random.nextDouble() - 0.5) * 0.35;
+                    int length = 28 + random.nextInt(45);
+                    double radius = 2.2 + random.nextDouble() * 2.0;
+
+                    for (int step = 0; step < length; step++) {
+                        yaw += (random.nextDouble() - 0.5) * 0.28;
+                        pitch = pitch * 0.7 + (random.nextDouble() - 0.5) * 0.12;
+                        pitch = Math.max(-0.32, Math.min(0.32, pitch));
+                        x += Math.cos(yaw) * 1.35;
+                        z += Math.sin(yaw) * 1.35;
+                        y = Math.max(7.0, Math.min(58.0, y + pitch * 1.5));
+
+                        double chamber = step % 17 == 0 && random.nextInt(4) == 0
+                            ? 1.8 + random.nextDouble() * 1.5 : 1.0;
+                        double radiusX = radius * chamber;
+                        double radiusY = radius * (0.75 + random.nextDouble() * 0.35) * chamber;
+                        double radiusZ = radius * chamber;
+                        carveCaveSphere(chunk, chunkX, chunkZ, x, y, z, radiusX, radiusY, radiusZ);
+                    }
+                }
+            }
+        }
+    }
+
+    private void carveCaveSphere(Chunk chunk, int chunkX, int chunkZ,
+                                 double centerX, double centerY, double centerZ,
+                                 double radiusX, double radiusY, double radiusZ) {
+        int minX = Math.max(chunkX << 4, (int) Math.floor(centerX - radiusX));
+        int maxX = Math.min((chunkX << 4) + 15, (int) Math.ceil(centerX + radiusX));
+        int minZ = Math.max(chunkZ << 4, (int) Math.floor(centerZ - radiusZ));
+        int maxZ = Math.min((chunkZ << 4) + 15, (int) Math.ceil(centerZ + radiusZ));
+        int minY = Math.max(6, (int) Math.floor(centerY - radiusY));
+        int maxY = Math.min(62, (int) Math.ceil(centerY + radiusY));
+
+        for (int worldZ = minZ; worldZ <= maxZ; worldZ++) {
+            for (int worldX = minX; worldX <= maxX; worldX++) {
+                double dx = (worldX + 0.5 - centerX) / radiusX;
+                double dz = (worldZ + 0.5 - centerZ) / radiusZ;
+                for (int y = minY; y <= maxY; y++) {
+                    double dy = (y + 0.5 - centerY) / radiusY;
+                    if (dx * dx + dy * dy + dz * dz > 1.0) {
+                        continue;
+                    }
+
+                    BlockPos pos = new BlockPos(worldX, y, worldZ);
+                    net.minecraft.block.state.IBlockState state = chunk.getBlockState(pos);
+                    if (isCaveStone(state.getBlock())) {
+                        chunk.setBlockState(pos, Blocks.AIR.getDefaultState());
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean isCaveStone(net.minecraft.block.Block block) {
+        return block == Blocks.STONE || block == Blocks.DIRT || block == Blocks.GRAVEL
+            || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    }
+
+    /**
+     * Adds a modest second pass of vanilla ore veins after normal population.
+     * This increases ore frequency without replacing the original 1.12.2 ores.
+     */
+    @Override
+    public void populate(int chunkX, int chunkZ) {
+        super.populate(chunkX, chunkZ);
+        if (world.provider.getDimension() != 0) {
+            return;
+        }
+
+        Random random = new Random(mix(terrainSeed
+            ^ ((long) chunkX * 341873128712L)
+            ^ ((long) chunkZ * 132897987541L)
+            ^ 0x510E527FADE682D1L));
+
+        addExtraOre(Blocks.COAL_ORE, 17, 8, 0, 128, random, chunkX, chunkZ);
+        addExtraOre(Blocks.IRON_ORE, 9, 5, 0, 64, random, chunkX, chunkZ);
+        addExtraOre(Blocks.GOLD_ORE, 9, 2, 0, 32, random, chunkX, chunkZ);
+        addExtraOre(Blocks.REDSTONE_ORE, 8, 4, 0, 16, random, chunkX, chunkZ);
+        addExtraOre(Blocks.DIAMOND_ORE, 8, 1, 0, 16, random, chunkX, chunkZ);
+        addExtraOre(Blocks.LAPIS_ORE, 7, 1, 0, 32, random, chunkX, chunkZ);
+        addExtraOre(Blocks.EMERALD_ORE, 1, 1, 4, 32, random, chunkX, chunkZ);
+    }
+
+    private void addExtraOre(net.minecraft.block.Block ore, int veinSize, int attempts,
+                             int minY, int maxY, Random random, int chunkX, int chunkZ) {
+        WorldGenMinable generator = new WorldGenMinable(ore.getDefaultState(), veinSize);
+        for (int attempt = 0; attempt < attempts; attempt++) {
+            int x = (chunkX << 4) + random.nextInt(16);
+            int y = minY + random.nextInt(maxY - minY + 1);
+            int z = (chunkZ << 4) + random.nextInt(16);
+            generator.generate(world, random, new BlockPos(x, y, z));
+        }
     }
 
     /**
