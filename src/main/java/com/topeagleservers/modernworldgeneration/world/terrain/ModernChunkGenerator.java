@@ -85,7 +85,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
 
                 for (int system = 0; system < systems; system++) {
                     double x = sourceX * 16 + random.nextInt(16);
-                    double y = 10 + random.nextInt(76);
+                    double y = 8 + random.nextInt(241);
                     double z = sourceZ * 16 + random.nextInt(16);
                     double yaw = random.nextDouble() * Math.PI * 2.0;
                     double pitch = (random.nextDouble() - 0.5) * 0.35;
@@ -98,7 +98,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                         pitch = Math.max(-0.32, Math.min(0.32, pitch));
                         x += Math.cos(yaw) * 1.35;
                         z += Math.sin(yaw) * 1.35;
-                        y = Math.max(6.0, Math.min(78.0, y + pitch * 1.7));
+                        y = Math.max(6.0, Math.min(250.0, y + pitch * 1.7));
 
                         double chamber = step % 13 == 0 && random.nextInt(3) == 0
                             ? 2.0 + random.nextDouble() * 1.3 : 1.0;
@@ -141,7 +141,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         int minZ = Math.max(chunkZ << 4, (int) Math.floor(centerZ - radiusZ));
         int maxZ = Math.min((chunkZ << 4) + 15, (int) Math.ceil(centerZ + radiusZ));
         int minY = Math.max(6, (int) Math.floor(centerY - radiusY));
-        int maxY = Math.min(82, (int) Math.ceil(centerY + radiusY));
+        int maxY = Math.min(252, (int) Math.ceil(centerY + radiusY));
 
         for (int worldZ = minZ; worldZ <= maxZ; worldZ++) {
             for (int worldX = minX; worldX <= maxX; worldX++) {
@@ -155,7 +155,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
 
                     BlockPos pos = new BlockPos(worldX, y, worldZ);
                     net.minecraft.block.state.IBlockState state = chunk.getBlockState(pos);
-                    if (isCaveStone(state.getBlock())) {
+                    if (isCaveCarvable(state.getBlock())) {
                         chunk.setBlockState(pos, Blocks.AIR.getDefaultState());
                     }
                 }
@@ -163,8 +163,21 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         }
     }
 
-    private boolean isCaveStone(net.minecraft.block.Block block) {
-        return block == Blocks.STONE || block == Blocks.DIRT || block == Blocks.GRAVEL;
+    private boolean isCaveCarvable(net.minecraft.block.Block block) {
+        // Stone variants share Blocks.STONE in 1.12.2. Keep the whitelist
+        // narrow so tunnels avoid wood, bricks, and most structure materials.
+        return block == Blocks.STONE
+            || block == Blocks.DIRT
+            || block == Blocks.GRASS
+            || block == Blocks.GRAVEL
+            || block == Blocks.COAL_ORE
+            || block == Blocks.IRON_ORE
+            || block == Blocks.GOLD_ORE
+            || block == Blocks.REDSTONE_ORE
+            || block == Blocks.DIAMOND_ORE
+            || block == Blocks.LAPIS_ORE
+            || block == Blocks.EMERALD_ORE
+            || block == Blocks.QUARTZ_ORE;
     }
 
     /**
