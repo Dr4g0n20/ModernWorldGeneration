@@ -166,9 +166,9 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         addExtraOre(Blocks.IRON_ORE, 9, 8, 0, 64, random, chunkX, chunkZ);
         // These ores require an iron pickaxe (or better). Increase the
         // extra-pass attempts fourfold while preserving vanilla vein sizes.
-        addExtraOre(Blocks.GOLD_ORE, 9, 16, 0, 32, random, chunkX, chunkZ);
+        addExtraOre(Blocks.GOLD_ORE, 9, 48, 0, 32, random, chunkX, chunkZ);
         addExtraOre(Blocks.REDSTONE_ORE, 8, 28, 0, 16, random, chunkX, chunkZ);
-        addExtraOre(Blocks.DIAMOND_ORE, 8, 8, 0, 16, random, chunkX, chunkZ);
+        addExtraOre(Blocks.DIAMOND_ORE, 8, 24, 0, 16, random, chunkX, chunkZ);
         addExtraOre(Blocks.LAPIS_ORE, 7, 2, 0, 32, random, chunkX, chunkZ);
         addExtraOre(Blocks.EMERALD_ORE, 1, 8, 4, 32, random, chunkX, chunkZ);
     }
