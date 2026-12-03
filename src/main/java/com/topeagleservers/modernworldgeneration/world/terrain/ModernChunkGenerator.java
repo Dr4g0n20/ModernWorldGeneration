@@ -81,11 +81,11 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                     ^ ((long) sourceZ * 132897987541L)
                     ^ 0x6A09E667F3BCC909L);
                 Random random = new Random(caveSeed);
-                int systems = 2 + random.nextInt(3);
+                int systems = 3 + random.nextInt(3);
 
                 for (int system = 0; system < systems; system++) {
                     double x = sourceX * 16 + random.nextInt(16);
-                    double y = 8 + random.nextInt(61);
+                    double y = 10 + random.nextInt(76);
                     double z = sourceZ * 16 + random.nextInt(16);
                     double yaw = random.nextDouble() * Math.PI * 2.0;
                     double pitch = (random.nextDouble() - 0.5) * 0.35;
@@ -106,6 +106,27 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                         double radiusY = radius * (0.75 + random.nextDouble() * 0.35) * chamber;
                         double radiusZ = radius * chamber;
                         carveCaveSphere(chunk, chunkX, chunkZ, x, y, z, radiusX, radiusY, radiusZ);
+                    }
+
+                    // A deterministic subset of cave systems gets a winding
+                    // shaft that reaches the local surface. It carves only
+                    // natural stone/dirt/gravel, preserving structure blocks.
+                    if (system == 0 && random.nextInt(3) == 0) {
+                        double shaftX = sourceX * 16 + random.nextInt(16);
+                        double shaftZ = sourceZ * 16 + random.nextInt(16);
+                        int surfaceY = terrainDensity.getSurfaceHeight((int) shaftX, (int) shaftZ);
+                        double shaftY = 24 + random.nextInt(45);
+                        double driftX = (random.nextDouble() - 0.5) * 0.35;
+                        double driftZ = (random.nextDouble() - 0.5) * 0.35;
+                        while (shaftY < surfaceY - 1) {
+                            carveCaveSphere(chunk, chunkX, chunkZ, shaftX, shaftY, shaftZ,
+                                2.5, 2.8, 2.5);
+                            shaftX += driftX;
+                            shaftZ += driftZ;
+                            shaftY += 1.8;
+                        }
+                        carveCaveSphere(chunk, chunkX, chunkZ, shaftX, surfaceY, shaftZ,
+                            3.0, 3.0, 3.0);
                     }
                 }
             }
