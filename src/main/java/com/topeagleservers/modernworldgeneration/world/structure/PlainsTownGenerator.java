@@ -28,7 +28,7 @@ import java.util.Random;
  */
 public class PlainsTownGenerator implements IWorldGenerator {
     private static final int GRID_CHUNKS = 32;
-    private static final int TOWN_RADIUS = 56;
+    private static final int TOWN_RADIUS = 72;
     private static final int MIN_RELIEF = 12;
     private static final int MAX_RELIEF = 48;
     private static final ThreadLocal<Boolean> GENERATING_TOWN =
@@ -65,7 +65,15 @@ public class PlainsTownGenerator implements IWorldGenerator {
         new Building("houses/plains_tool_smith_1", -12, 17, Rotation.CLOCKWISE_180),
         new Building("houses/plains_butcher_shop_1", 16, 17, Rotation.NONE),
         new Building("houses/plains_large_farm_1", -37, 43, Rotation.CLOCKWISE_90),
-        new Building("houses/plains_animal_pen_3", 17, 43, Rotation.NONE)
+        new Building("houses/plains_animal_pen_3", 17, 43, Rotation.NONE),
+        new Building("houses/plains_cartographer_house_1", 0, -58, Rotation.NONE),
+        new Building("houses/plains_cleric_house_1", 41, -41, Rotation.CLOCKWISE_90),
+        new Building("houses/plains_fisherman_house_1", 58, 0, Rotation.CLOCKWISE_180),
+        new Building("houses/plains_fletcher_house_1", 41, 41, Rotation.COUNTERCLOCKWISE_90),
+        new Building("houses/plains_shepherd_house_1", 0, 58, Rotation.NONE),
+        new Building("houses/plains_weaponsmith_house_1", -41, 41, Rotation.CLOCKWISE_90),
+        new Building("houses/plains_leatherworker_house_1", -58, 0, Rotation.CLOCKWISE_180),
+        new Building("houses/plains_mason_house_1", -41, -41, Rotation.COUNTERCLOCKWISE_90)
     };
 
     @Override
