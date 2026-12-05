@@ -9,6 +9,8 @@ import com.topeagleservers.modernworldgeneration.world.structure.PlainsTownGener
 import com.topeagleservers.modernworldgeneration.world.structure.PlainsVillageTemplates;
 import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
 import com.topeagleservers.modernworldgeneration.world.VillageLifeHandler;
+import com.topeagleservers.modernworldgeneration.command.CommandLocateTown;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
 @Mod(
     modid = ModernWorldGeneration.MODID,
@@ -29,4 +31,9 @@ public class ModernWorldGeneration {
         GameRegistry.registerWorldGenerator(new PlainsTownGenerator(), 20);
         MinecraftForge.EVENT_BUS.register(new VillageLifeHandler());
     }
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandLocateTown());
+    }
+
 }
