@@ -4,7 +4,6 @@ import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.init.Blocks;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Rotation;
@@ -17,8 +16,6 @@ import net.minecraft.world.gen.structure.template.PlacementSettings;
 import net.minecraft.world.gen.structure.template.Template;
 import net.minecraftforge.fml.common.IWorldGenerator;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 /**
@@ -152,7 +149,6 @@ public class PlainsTownGenerator implements IWorldGenerator {
     private void placeTown(World world, int centerX, int centerZ, long seed) {
         placePlaza(world, centerX, centerZ);
 
-        List<BlockPos> entrances = new ArrayList<BlockPos>();
         for (Building building : BUILDINGS) {
             Template template = PlainsVillageTemplates.get(building.template);
             if (template == null) {
@@ -173,7 +169,6 @@ public class PlainsTownGenerator implements IWorldGenerator {
                 .setIgnoreEntities(true);
 
             template.addBlocksToWorld(world, origin, settings);
-            entrances.add(new BlockPos(x, origin.getY(), z));
             connectPath(world, centerX, centerZ, x, z);
         }
 
@@ -253,7 +248,7 @@ public class PlainsTownGenerator implements IWorldGenerator {
                 }
             }
         }
-        world.setBlockState(new BlockPos(centerX, wellY, centerZ), Blocks.WATER.getDefaultState(), 2);
+        world.setBlockState(new BlockPos(centerX, wellY, centerZ), Blocks.STONEBRICK.getDefaultState(), 2);
         world.setBlockState(new BlockPos(centerX, wellY + 1, centerZ), Blocks.TORCH.getDefaultState(), 2);
     }
 
