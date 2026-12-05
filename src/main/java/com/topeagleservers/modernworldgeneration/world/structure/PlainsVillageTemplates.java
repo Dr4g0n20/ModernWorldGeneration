@@ -61,6 +61,21 @@ public final class PlainsVillageTemplates {
                 CACHE.put(relativeName, starter);
                 return starter;
             }
+            if (relativeName.equals("houses/plains_medium_house_1")) {
+                Template house = createLargeHouse(1);
+                CACHE.put(relativeName, house);
+                return house;
+            }
+            if (relativeName.equals("houses/plains_medium_house_2")) {
+                Template house = createLargeHouse(2);
+                CACHE.put(relativeName, house);
+                return house;
+            }
+            if (relativeName.equals("houses/plains_big_house_1")) {
+                Template house = createLargeHouse(3);
+                CACHE.put(relativeName, house);
+                return house;
+            }
             CACHE.put(relativeName, null);
             return null;
         }
@@ -328,6 +343,172 @@ public final class PlainsVillageTemplates {
         return template;
     }
 
+    /**
+     * 1.12.2-compatible residential adaptations of the three larger
+     * plains-village house templates: two medium houses and the big house.
+     * These are hand-built equivalents, not copied official structure files.
+     */
+    private static Template createLargeHouse(int variant) {
+        int width = variant == 1 ? 11 : 13;
+        int depth = variant == 3 ? 13 : 9;
+        int height = variant == 3 ? 12 : 8;
+        int groundWallTop = variant == 3 ? 4 : 4;
+
+        NBTTagCompound rootTag = new NBTTagCompound();
+        rootTag.setTag("size", new NBTTagIntArray(new int[] {width, height, depth}));
+        NBTTagList palette = new NBTTagList();
+        NBTTagList blocks = new NBTTagList();
+        Map<String, Integer> paletteIds = new HashMap<String, Integer>();
+
+        // Broad stone foundation and oak floor.
+        for (int x = 1; x < width - 1; x++) {
+            for (int z = 1; z < depth - 1; z++) {
+                addBlock(blocks, palette, paletteIds, x, 0, z,
+                    "minecraft:planks", "variant=oak");
+            }
+        }
+
+        // The big house has a second complete floor; medium house 2 has
+        // two joined wings with separate entrances.
+        if (variant == 3) {
+            for (int x = 1; x < width - 1; x++) {
+                for (int z = 1; z < depth - 1; z++) {
+                    addBlock(blocks, palette, paletteIds, x, 5, z,
+                        "minecraft:planks", "variant=oak");
+                }
+            }
+        }
+
+        for (int y = 1; y <= groundWallTop; y++) {
+            for (int x = 1; x < width - 1; x++) {
+                for (int z = 1; z < depth - 1; z++) {
+                    boolean edge = x == 1 || x == width - 2 || z == 1 || z == depth - 2;
+                    if (!edge) continue;
+                    boolean corner = (x == 1 || x == width - 2)
+                        && (z == 1 || z == depth - 2);
+                    if (corner) {
+                        addBlock(blocks, palette, paletteIds, x, y, z,
+                            "minecraft:log", "axis=y,variant=oak");
+                    } else {
+                        boolean doorway = z == 1 && (x == width / 2
+                            || (variant == 2 && x == width / 2 - 2)) && y <= 2;
+                        boolean window = y == 2 && ((z == depth - 2 && x % 3 == 0)
+                            || (x == width - 2 && z == depth / 2));
+                        if (doorway) continue;
+                        addBlock(blocks, palette, paletteIds, x, y, z,
+                            window ? "minecraft:glass_pane" : "minecraft:cobblestone", "");
+                    }
+                }
+            }
+        }
+
+        // Add an internal dividing wall to the joined-house design.
+        if (variant == 2) {
+            for (int y = 1; y <= groundWallTop; y++) {
+                for (int z = 2; z < depth - 2; z++) {
+                    addBlock(blocks, palette, paletteIds, width / 2, y, z,
+                        "minecraft:planks", "variant=oak");
+                }
+            }
+        }
+
+        // Second storey of the big house, with generous windows.
+        if (variant == 3) {
+            for (int y = 6; y <= 8; y++) {
+                for (int x = 1; x < width - 1; x++) {
+                    for (int z = 1; z < depth - 1; z++) {
+                        boolean edge = x == 1 || x == width - 2 || z == 1 || z == depth - 2;
+                        if (!edge) continue;
+                        boolean corner = (x == 1 || x == width - 2)
+                            && (z == 1 || z == depth - 2);
+                        if (corner) {
+                            addBlock(blocks, palette, paletteIds, x, y, z,
+                                "minecraft:log", "axis=y,variant=oak");
+                        } else if (y == 7 && (x == width / 2 || z == depth / 2)) {
+                            addBlock(blocks, palette, paletteIds, x, y, z,
+                                "minecraft:glass_pane", "");
+                        } else {
+                            addBlock(blocks, palette, paletteIds, x, y, z,
+                                "minecraft:planks", "variant=oak");
+                        }
+                    }
+                }
+            }
+            // Balcony along the front of the upper floor.
+            for (int x = 4; x <= 8; x++) {
+                addBlock(blocks, palette, paletteIds, x, 5, 0,
+                    "minecraft:planks", "variant=oak");
+                addBlock(blocks, palette, paletteIds, x, 6, 0,
+                    "minecraft:fence", "");
+            }
+        }
+
+        // Entrance doors and steps.
+        int doorX = width / 2;
+        addBlock(blocks, palette, paletteIds, doorX, 1, 1,
+            "minecraft:wooden_door",
+            "facing=south,half=lower,hinge=left,open=false,powered=false");
+        addBlock(blocks, palette, paletteIds, doorX, 2, 1,
+            "minecraft:wooden_door",
+            "facing=south,half=upper,hinge=left,open=false,powered=false");
+        addBlock(blocks, palette, paletteIds, doorX, 0, 0,
+            "minecraft:wooden_stairs", "facing=north,half=bottom,shape=straight");
+        if (variant == 2) {
+            int secondDoorX = width / 2 - 2;
+            addBlock(blocks, palette, paletteIds, secondDoorX, 1, 1,
+                "minecraft:wooden_door",
+                "facing=south,half=lower,hinge=left,open=false,powered=false");
+            addBlock(blocks, palette, paletteIds, secondDoorX, 2, 1,
+                "minecraft:wooden_door",
+                "facing=south,half=upper,hinge=left,open=false,powered=false");
+        }
+
+        // A layered oak roof gives the houses a recognisably larger silhouette.
+        int roofY = variant == 3 ? 9 : 5;
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                boolean edge = x == 0 || x == width - 1 || z == 0 || z == depth - 1;
+                if (edge) {
+                    addBlock(blocks, palette, paletteIds, x, roofY, z,
+                        "minecraft:wooden_stairs",
+                        "facing=north,half=bottom,shape=straight");
+                } else {
+                    addBlock(blocks, palette, paletteIds, x, roofY, z,
+                        "minecraft:planks", "variant=oak");
+                }
+            }
+        }
+        for (int x = 2; x < width - 2; x++) {
+            for (int z = 2; z < depth - 2; z++) {
+                addBlock(blocks, palette, paletteIds, x, roofY + 1, z,
+                    "minecraft:planks", "variant=oak");
+            }
+        }
+
+        // Interior lighting and furnishings.
+        addBlock(blocks, palette, paletteIds, 2, 2, depth - 2,
+            "minecraft:torch", "");
+        addBlock(blocks, palette, paletteIds, width - 3, 2, depth - 2,
+            "minecraft:torch", "");
+        addBlock(blocks, palette, paletteIds, width - 3, 1, depth - 3,
+            "minecraft:chest", "facing=north");
+        if (variant == 3) {
+            addBlock(blocks, palette, paletteIds, 2, 7, depth - 2,
+                "minecraft:torch", "");
+            addBlock(blocks, palette, paletteIds, width - 3, 7, depth - 2,
+                "minecraft:torch", "");
+            addBlock(blocks, palette, paletteIds, width - 3, 6, depth - 3,
+                "minecraft:chest", "facing=north");
+        }
+
+        rootTag.setTag("palette", palette);
+        rootTag.setTag("blocks", blocks);
+        rootTag.setTag("entities", new NBTTagList());
+        Template template = new Template();
+        template.read(rootTag);
+        return template;
+    }
+
     private static void addRoofRing(NBTTagList blocks, NBTTagList palette,
                                     Map<String, Integer> paletteIds, int min,
                                     int max, String name, String properties) {
@@ -366,7 +547,7 @@ public final class PlainsVillageTemplates {
                     facing = "east";
                 }
                 addBlock(blocks, palette, paletteIds, x, y, z,
-                    "minecraft:oak_stairs",
+                    "minecraft:wooden_stairs",
                     "facing=" + facing + ",half=bottom,shape=straight");
             }
         }
