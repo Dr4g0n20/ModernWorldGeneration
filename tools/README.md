@@ -9,25 +9,25 @@ library.
 
 From the repository root:
 
-\`\`\`bash
+```bash
 python -m pip install -r tools/requirements.txt
-\`\`\`
+```
 
 ## 2. Convert your own modern Minecraft client JAR
 
 For example:
 
-\`\`\`bash
+```bash
 python tools/convert_modern_village.py --jar "/path/to/your/modern-version.jar"
-\`\`\`
+```
 
 By default, converted files are written under:
 
-\`\`\`
+```
 config/modernworldgeneration/village_templates/
-\`\`\`
+```
 
-You can choose another local output folder with \`--output\`.
+You can choose another local output folder with `--output`.
 
 ## Notes
 
@@ -37,7 +37,7 @@ You can choose another local output folder with \`--output\`.
   block where practical. Review the warning list printed after conversion.
 - Newer entity data is removed; the town generator will handle villager spawning.
 - Converted vanilla templates are local runtime assets. Do not commit or redistribute
-  them with the source repository. The repository's \`.gitignore\` excludes the
+  them with the source repository. The repository's `.gitignore` excludes the
   default output folder.
 - This is the template-conversion stage only. The town planner and terrain-aware
   placement system are separate implementation stages.
