@@ -2,6 +2,10 @@ package com.topeagleservers.modernworldgeneration;
 
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+import java.io.File;
+import com.topeagleservers.modernworldgeneration.world.structure.PlainsTownGenerator;
+import com.topeagleservers.modernworldgeneration.world.structure.PlainsVillageTemplates;
 import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
 
 @Mod(
@@ -19,5 +23,7 @@ public class ModernWorldGeneration {
     public void preInit(FMLPreInitializationEvent event) {
         // Loading this class registers the custom world type with Minecraft.
         ModernWorldType.INSTANCE.getName();
+        PlainsVillageTemplates.configure(new File(event.getModConfigurationDirectory(), "modernworldgeneration/village_templates"));
+        GameRegistry.registerWorldGenerator(new PlainsTownGenerator(), 20);
     }
 }
