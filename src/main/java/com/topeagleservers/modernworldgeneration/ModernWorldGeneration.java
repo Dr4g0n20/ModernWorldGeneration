@@ -3,10 +3,12 @@ package com.topeagleservers.modernworldgeneration;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
+import net.minecraftforge.common.MinecraftForge;
 import java.io.File;
 import com.topeagleservers.modernworldgeneration.world.structure.PlainsTownGenerator;
 import com.topeagleservers.modernworldgeneration.world.structure.PlainsVillageTemplates;
 import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
+import com.topeagleservers.modernworldgeneration.world.VillageLifeHandler;
 
 @Mod(
     modid = ModernWorldGeneration.MODID,
@@ -25,5 +27,6 @@ public class ModernWorldGeneration {
         ModernWorldType.INSTANCE.getName();
         PlainsVillageTemplates.configure(new File(event.getModConfigurationDirectory(), "modernworldgeneration/village_templates"));
         GameRegistry.registerWorldGenerator(new PlainsTownGenerator(), 20);
+        MinecraftForge.EVENT_BUS.register(new VillageLifeHandler());
     }
 }
