@@ -66,11 +66,12 @@ DIRECT_MAP = {
     "structure_block": ("air", {}),
     "structure_void": ("air", {}),
     "light": ("air", {}),
-    "mangrove_roots": ("oak_fence", {}),
+    "mangrove_roots": ("fence", {}),
     "rooted_dirt": ("dirt", {}),
     "mud_bricks": ("brick_block", {}),
     "mud_brick_stairs": ("brick_stairs", {}),
     "mud_brick_slab": ("stone_slab", {"variant": "brick"}),
+    "bricks": ("brick_block", {}),
     "polished_andesite": ("stone", {"variant": "andesite"}),
     "polished_diorite": ("stone", {"variant": "diorite"}),
     "polished_granite": ("stone", {"variant": "granite"}),
@@ -122,7 +123,14 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
 
     if path in DIRECT_MAP:
         target, forced = DIRECT_MAP[path]
-        return f"minecraft:{target}", {**properties, **forced}, None
+        converted = {**properties, **forced}
+        if path.endswith("_slab") and "type" in converted:
+            slab_type = converted.pop("type")
+            if slab_type == "double":
+                target = "double_wooden_slab" if path.startswith(tuple(f"{w}_" for w in WOOD_TYPES)) else "double_stone_slab"
+            elif slab_type in ("top", "bottom"):
+                converted["half"] = slab_type
+        return f"minecraft:{target}", converted, None
 
     for wood in WOOD_TYPES:
         if path == f"{wood}_planks":
@@ -157,11 +165,13 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
         if path == f"{wood}_wall_sign":
             return "minecraft:wall_sign", properties, None
         if path == f"{wood}_hanging_sign":
-            return "minecraft:oak_fence", {}, f"{path} has no 1.12.2 equivalent"
+            return "minecraft:fence", {}, f"{path} has no 1.12.2 equivalent"
 
     if path.endswith("_wool") or path.endswith("_carpet") or path.endswith("_terracotta") or path.endswith("_concrete") or path.endswith("_concrete_powder"):
         color = path.split("_", 1)[0]
-        if color in COLOR_NAMES:
+        if color == "light_gray":
+            color = "silver"
+        if color in COLOR_NAMES or color == "silver":
             target = "wool" if path.endswith("_wool") else (
                 "carpet" if path.endswith("_carpet") else "stained_hardened_clay"
             )
@@ -169,11 +179,15 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
 
     if path.endswith("_stained_glass"):
         color = path[:-len("_stained_glass")]
-        if color in COLOR_NAMES:
+        if color == "light_gray":
+            color = "silver"
+        if color in COLOR_NAMES or color == "silver":
             return "minecraft:stained_glass", {**properties, "color": color}, None
     if path.endswith("_stained_glass_pane"):
         color = path[:-len("_stained_glass_pane")]
-        if color in COLOR_NAMES:
+        if color == "light_gray":
+            color = "silver"
+        if color in COLOR_NAMES or color == "silver":
             return "minecraft:stained_glass_pane", {**properties, "color": color}, None
 
     if path == "short_grass" or path == "grass":
@@ -182,6 +196,8 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
         return "minecraft:tallgrass", {**properties, "type": "fern"}, None
     if path == "large_fern":
         return "minecraft:double_plant", {**properties, "variant": "fern"}, None
+    if path == "tall_grass":
+        return "minecraft:double_plant", {**properties, "variant": "grass"}, None
     if path == "dandelion":
         return "minecraft:yellow_flower", {}, None
     if path == "poppy":
@@ -222,8 +238,12 @@ def convert_template(raw: bytes, source_name: str, warnings: collections.Counter
         elif "Properties" in entry:
             del entry["Properties"]
 
-    # Newer entity NBT is not guaranteed to be understood by 1.12.2.
-    # Villagers are spawned by the town generator, not by the building files.
+    # Newer block-entity payloads and entity NBT are not guaranteed to be
+    # understood by 1.12.2. Chests therefore generate empty; villagers are
+    # spawned by the town generator rather than embedded in structure files.
+    for block in source.get("blocks", []):
+        if "nbt" in block:
+            del block["nbt"]
     if "entities" in source:
         del source["entities"]
 
