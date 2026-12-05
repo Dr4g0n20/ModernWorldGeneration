@@ -57,6 +57,7 @@ DIRECT_MAP = {
     "grindstone": ("anvil", {}),
     "composter": ("cauldron", {}),
     "lantern": ("torch", {}),
+    "wall_torch": ("torch", {}),
     "soul_lantern": ("torch", {}),
     "bell": ("gold_block", {}),
     "chain": ("iron_bars", {}),
@@ -145,7 +146,13 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
         if path == f"{wood}_sapling":
             return "minecraft:sapling", {**properties, "type": WOOD_VARIANTS[wood]}, None
         if path == f"{wood}_slab":
-            return "minecraft:wooden_slab", {**properties, "variant": WOOD_VARIANTS[wood]}, None
+            converted = {**properties, "variant": WOOD_VARIANTS[wood]}
+            slab_type = converted.pop("type", None)
+            if slab_type == "double":
+                return "minecraft:double_wooden_slab", {"variant": WOOD_VARIANTS[wood]}, None
+            if slab_type in ("top", "bottom"):
+                converted["half"] = slab_type
+            return "minecraft:wooden_slab", converted, None
         if path == f"{wood}_fence":
             return "minecraft:fence", properties, None
         if path == f"{wood}_fence_gate":
