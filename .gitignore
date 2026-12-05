@@ -5,3 +5,6 @@ run/
 .idea/
 *.iml
 *.class
+
+# Locally converted Minecraft vanilla village templates
+/config/modernworldgeneration/village_templates/
