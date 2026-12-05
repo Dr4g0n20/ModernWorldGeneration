@@ -3,6 +3,7 @@ package com.topeagleservers.modernworldgeneration.world.structure;
 import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.ResourceLocation;
@@ -217,7 +218,7 @@ public class PlainsTownGenerator implements IWorldGenerator {
         java.util.List<Integer> weights = new java.util.ArrayList<Integer>();
         for (String name : available) {
             Template template = PlainsVillageTemplates.get(name);
-            int blockCount = template == null ? 0 : template.getBlocks().size();
+            int blockCount = template == null ? 0 : template.writeToNBT(new NBTTagCompound()).getTagList("blocks", 10).tagCount();
             int weight = blockCount <= 0 ? 1 : Math.max(1, 10000 / blockCount);
             weights.add(weight);
             totalWeight += weight;
