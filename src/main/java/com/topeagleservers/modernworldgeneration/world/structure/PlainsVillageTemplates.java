@@ -55,8 +55,9 @@ public final class PlainsVillageTemplates {
         if (!file.isFile()) {
             // The first house is built in code as a 1.12.2-friendly adaptation.
             // Further buildings can be supplied as converted local NBT templates.
-            if ("houses/plains_small_house_1".equals(relativeName)) {
-                Template starter = createStarterHouse();
+            if (relativeName.matches("houses/plains_small_house_[1-8]")) {
+                int number = Integer.parseInt(relativeName.substring(relativeName.lastIndexOf('_') + 1));
+                Template starter = number == 1 ? createStarterHouse() : createHouseVariant(number);
                 CACHE.put(relativeName, starter);
                 return starter;
             }
@@ -111,7 +112,7 @@ public final class PlainsVillageTemplates {
             }
         }
         addBlock(blocks, palette, paletteIds, 0, 0, 3,
-            "minecraft:oak_stairs", "facing=east,half=bottom,shape=straight");
+            "minecraft:wooden_stairs", "facing=east,half=bottom,shape=straight");
 
         // Three layers of walls, with oak-log corner posts and simple windows.
         for (int y = 1; y <= 3; y++) {
@@ -160,6 +161,168 @@ public final class PlainsVillageTemplates {
         rootTag.setTag("blocks", blocks);
         rootTag.setTag("entities", new NBTTagList());
 
+        Template template = new Template();
+        template.read(rootTag);
+        return template;
+    }
+
+    /**
+     * Native 1.12.2 adaptations of the other modern plains small-house
+     * designs. Their silhouettes and distinguishing features are preserved
+     * where possible; newer-only blocks are substituted with 1.12.2 blocks.
+     */
+    private static Template createHouseVariant(int variant) {
+        NBTTagCompound rootTag = new NBTTagCompound();
+        int width = variant == 5 ? 9 : 7;
+        int depth = variant == 5 ? 9 : 7;
+        int height = variant == 5 ? 10 : 8;
+        rootTag.setTag("size", new NBTTagIntArray(new int[] {width, height, depth}));
+
+        NBTTagList palette = new NBTTagList();
+        NBTTagList blocks = new NBTTagList();
+        Map<String, Integer> paletteIds = new HashMap<String, Integer>();
+
+        String wallName = variant == 2 ? "minecraft:stained_hardened_clay" : "minecraft:cobblestone";
+        String wallProperties = variant == 2 ? "color=white" : "";
+        String roofName = variant == 2 || variant == 7 ? "minecraft:planks" : "minecraft:wooden_stairs";
+        String roofProperties = roofName.endsWith("planks") ? "variant=oak" : "facing=north,half=bottom,shape=straight";
+
+        // Foundation and timber frame.
+        for (int x = 1; x < width - 1; x++) {
+            for (int z = 1; z < depth - 1; z++) {
+                addBlock(blocks, palette, paletteIds, x, 0, z,
+                    "minecraft:planks", "variant=oak");
+            }
+        }
+        for (int x : new int[] {1, width - 2}) {
+            for (int z : new int[] {1, depth - 2}) {
+                for (int y = 0; y <= (variant == 5 ? 6 : 3); y++) {
+                    addBlock(blocks, palette, paletteIds, x, y, z,
+                        "minecraft:log", "axis=y,variant=oak");
+                }
+            }
+        }
+
+        int wallTop = variant == 5 ? 6 : 3;
+        for (int y = 1; y <= wallTop; y++) {
+            for (int x = 1; x < width - 1; x++) {
+                for (int z = 1; z < depth - 1; z++) {
+                    boolean edge = x == 1 || x == width - 2 || z == 1 || z == depth - 2;
+                    if (!edge || ((x == 1 || x == width - 2) && (z == 1 || z == depth - 2))) {
+                        continue;
+                    }
+                    boolean doorway = x == 1 && z == depth / 2 && y <= 2;
+                    if (doorway) continue;
+
+                    boolean window = y == 2 && ((x == 1 && z == 2)
+                        || (x == width - 2 && z == depth / 2)
+                        || (z == depth - 2 && x == width / 2));
+                    if (window) {
+                        addBlock(blocks, palette, paletteIds, x, y, z,
+                            "minecraft:glass_pane", "");
+                    } else {
+                        addBlock(blocks, palette, paletteIds, x, y, z,
+                            wallName, wallProperties);
+                    }
+                }
+            }
+        }
+
+        // Door, entrance step, and interior light.
+        addBlock(blocks, palette, paletteIds, 1, 1, depth / 2,
+            "minecraft:wooden_door",
+            "facing=west,half=lower,hinge=left,open=false,powered=false");
+        addBlock(blocks, palette, paletteIds, 1, 2, depth / 2,
+            "minecraft:wooden_door",
+            "facing=west,half=upper,hinge=left,open=false,powered=false");
+        addBlock(blocks, palette, paletteIds, 0, 0, depth / 2,
+            "minecraft:wooden_stairs", "facing=east,half=bottom,shape=straight");
+        addBlock(blocks, palette, paletteIds, width - 3, 3, depth - 3,
+            "minecraft:torch", "");
+
+        // Roof: stepped plank roof for house 2/7, stair roof for the others.
+        if (roofName.endsWith("planks")) {
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < depth; z++) {
+                    addBlock(blocks, palette, paletteIds, x, wallTop + 1, z,
+                        roofName, roofProperties);
+                }
+            }
+            for (int x = 1; x < width - 1; x++) {
+                for (int z = 1; z < depth - 1; z++) {
+                    addBlock(blocks, palette, paletteIds, x, wallTop + 2, z,
+                        roofName, roofProperties);
+                }
+            }
+        } else {
+            int roofY = wallTop + 1;
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < depth; z++) {
+                    if (x == 0 || x == width - 1 || z == 0 || z == depth - 1) {
+                        addBlock(blocks, palette, paletteIds, x, roofY, z,
+                            "minecraft:wooden_stairs",
+                            "facing=north,half=bottom,shape=straight");
+                    }
+                }
+            }
+            for (int x = 1; x < width - 1; x++) {
+                for (int z = 1; z < depth - 1; z++) {
+                    addBlock(blocks, palette, paletteIds, x, roofY, z,
+                        "minecraft:planks", "variant=oak");
+                }
+            }
+        }
+
+        // Distinctive details based on each official house description.
+        if (variant == 4) {
+            addBlock(blocks, palette, paletteIds, 3, 1, 3,
+                "minecraft:stone_stairs", "facing=north,half=bottom,shape=straight");
+        } else if (variant == 5) {
+            // Upper floor and a small balcony with fence railing.
+            for (int x = 2; x <= 6; x++) {
+                for (int z = 2; z <= 6; z++) {
+                    addBlock(blocks, palette, paletteIds, x, 4, z,
+                        "minecraft:planks", "variant=oak");
+                }
+            }
+            for (int x = 3; x <= 5; x++) {
+                addBlock(blocks, palette, paletteIds, x, 4, 0,
+                    "minecraft:planks", "variant=oak");
+                addBlock(blocks, palette, paletteIds, x, 5, 0,
+                    "minecraft:fence", "");
+            }
+            addBlock(blocks, palette, paletteIds, 7, 5, 4,
+                "minecraft:wooden_door",
+                "facing=east,half=lower,hinge=left,open=false,powered=false");
+        } else if (variant == 6) {
+            for (int x : new int[] {1, 5}) {
+                for (int z : new int[] {0, 1}) {
+                    addBlock(blocks, palette, paletteIds, x, 0, z,
+                        "minecraft:dirt", "");
+                    addBlock(blocks, palette, paletteIds, x, 1, z,
+                        "minecraft:yellow_flower", "type=dandelion");
+                }
+            }
+        } else if (variant == 7) {
+            addBlock(blocks, palette, paletteIds, 4, 1, 4,
+                "minecraft:chest", "facing=north");
+        } else if (variant == 8) {
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (Math.abs(x) + Math.abs(z) > 1) continue;
+                    int farmX = 3 + x * 3;
+                    int farmZ = 3 + z * 3;
+                    addBlock(blocks, palette, paletteIds, farmX, 0, farmZ,
+                        "minecraft:farmland", "moisture=7");
+                    addBlock(blocks, palette, paletteIds, farmX, 1, farmZ,
+                        "minecraft:wheat", "age=7");
+                }
+            }
+        }
+
+        rootTag.setTag("palette", palette);
+        rootTag.setTag("blocks", blocks);
+        rootTag.setTag("entities", new NBTTagList());
         Template template = new Template();
         template.read(rootTag);
         return template;
