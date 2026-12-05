@@ -1,5 +1,8 @@
 package com.topeagleservers.modernworldgeneration.world.terrain;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -22,12 +25,14 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     private static final int VOLUMETRIC_RADIUS = 10;
     private static final int ISLAND_GRID_SIZE = 112;
 
+    private static final Gson GSON = new Gson();
+
     private final TerrainDensity terrainDensity;
     private final long terrainSeed;
     private final World world;
 
     public ModernChunkGenerator(World world, long seed, boolean mapFeaturesEnabled, String generatorOptions) {
-        super(world, seed, mapFeaturesEnabled, generatorOptions);
+        super(world, seed, mapFeaturesEnabled, increaseStructureFrequency(generatorOptions));
         this.terrainDensity = new TerrainDensity(seed);
         this.terrainSeed = seed;
         this.world = world;
@@ -69,6 +74,34 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     }
 
     /**
+     * Makes configurable vanilla Overworld structures more frequent while
+     * retaining other generator options supplied by the world.
+     */
+    private static String increaseStructureFrequency(String generatorOptions) {
+        JsonObject options;
+        if (generatorOptions == null || generatorOptions.trim().isEmpty()) {
+            options = new JsonObject();
+        } else {
+            try {
+                options = new JsonParser().parse(generatorOptions).getAsJsonObject();
+            } catch (RuntimeException exception) {
+                options = new JsonObject();
+            }
+        }
+
+        // Reduced spacing increases village, monument and mansion attempts.
+        options.addProperty("villageDistance", 22);
+        options.addProperty("villageSeparation", 5);
+        options.addProperty("oceanMonumentDistance", 22);
+        options.addProperty("oceanMonumentSeparation", 3);
+        options.addProperty("woodlandMansionDistance", 54);
+        options.addProperty("woodlandMansionSeparation", 13);
+        options.addProperty("strongholdCount", 384);
+        options.addProperty("mineshaftChance", 0.012);
+        return GSON.toJson(options);
+    }
+
+    /**
      * Adds larger, deterministic cave tunnels and chambers. Each source chunk
      * contributes to a 3x3 neighborhood, and carving is clipped to the chunk
      * currently being generated so tunnel paths remain consistent at borders.
@@ -81,7 +114,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                     ^ ((long) sourceZ * 132897987541L)
                     ^ 0x6A09E667F3BCC909L);
                 Random random = new Random(caveSeed);
-                int systems = 3 + random.nextInt(3);
+                int systems = 2 + random.nextInt(2);
 
                 for (int system = 0; system < systems; system++) {
                     double x = sourceX * 16 + random.nextInt(16);
@@ -89,8 +122,8 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                     double z = sourceZ * 16 + random.nextInt(16);
                     double yaw = random.nextDouble() * Math.PI * 2.0;
                     double pitch = (random.nextDouble() - 0.5) * 0.35;
-                    int length = 36 + random.nextInt(53);
-                    double radius = 3.0 + random.nextDouble() * 2.2;
+                    int length = 50 + random.nextInt(51);
+                    double radius = 4.0 + random.nextDouble() * 2.8;
 
                     for (int step = 0; step < length; step++) {
                         yaw += (random.nextDouble() - 0.5) * 0.28;
@@ -111,7 +144,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                     // A deterministic subset of cave systems gets a winding
                     // shaft that reaches the local surface. It carves only
                     // natural stone/dirt/gravel, preserving structure blocks.
-                    if (system == 0 && random.nextInt(3) == 0) {
+                    if (system == 0 && random.nextInt(5) == 0) {
                         double shaftX = sourceX * 16 + random.nextInt(16);
                         double shaftZ = sourceZ * 16 + random.nextInt(16);
                         int surfaceY = terrainDensity.getSurfaceHeight((int) shaftX, (int) shaftZ);
