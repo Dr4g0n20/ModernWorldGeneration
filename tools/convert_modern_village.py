@@ -100,7 +100,7 @@ DIRECT_MAP = {
 # Properties that do not exist in 1.12.2 and must not be passed to its state parser.
 UNSUPPORTED_PROPERTIES = {
     "waterlogged", "has_book", "instrument", "note", "hanging",
-    "attached", "face", "rotation", "berries", "lit", "signal_fire",
+    "attached", "berries", "lit", "signal_fire",
     "honey_level", "distance", "persistent", "snowy",
 }
 
@@ -168,11 +168,11 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
             return f"minecraft:{target}", {**properties, "color": color}, None
 
     if path.endswith("_stained_glass"):
-        color = path.removesuffix("_stained_glass")
+        color = path[:-len("_stained_glass")]
         if color in COLOR_NAMES:
             return "minecraft:stained_glass", {**properties, "color": color}, None
     if path.endswith("_stained_glass_pane"):
-        color = path.removesuffix("_stained_glass_pane")
+        color = path[:-len("_stained_glass_pane")]
         if color in COLOR_NAMES:
             return "minecraft:stained_glass_pane", {**properties, "color": color}, None
 
@@ -186,9 +186,11 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
         return "minecraft:yellow_flower", {}, None
     if path == "poppy":
         return "minecraft:red_flower", {**properties, "type": "poppy"}, None
-    if path in ("blue_orchid", "allium", "azure_bluet", "oxeye_daisy", "orange_tulip",
+    if path in ("blue_orchid", "allium", "oxeye_daisy", "orange_tulip",
                 "pink_tulip", "red_tulip", "white_tulip"):
         return "minecraft:red_flower", {**properties, "type": path}, None
+    if path == "azure_bluet":
+        return "minecraft:red_flower", {"type": "houstonia"}, None
     if path == "cornflower":
         return "minecraft:red_flower", {"type": "blue_orchid"}, "cornflower approximated as blue orchid"
     if path == "lily_of_the_valley":
@@ -198,7 +200,7 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
     return f"minecraft:{path}", properties, None
 
 def convert_template(raw: bytes, source_name: str, warnings: collections.Counter) -> bytes:
-    source = nbtlib.load(io.BytesIO(raw), gzipped=True)
+    source = nbtlib.File.from_fileobj(gzip.GzipFile(fileobj=io.BytesIO(raw)))
     palette = source.get("palette")
     if palette is None:
         raise ValueError(f"{source_name}: missing palette; unsupported structure format")
