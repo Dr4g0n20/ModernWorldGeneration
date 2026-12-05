@@ -254,6 +254,7 @@ def convert_template(raw: bytes, source_name: str, warnings: collections.Counter
     if "entities" in source:
         del source["entities"]
 
+    source["DataVersion"] = nbtlib.Int(1343)
     output = io.BytesIO()
     source.write(output)
     return gzip.compress(output.getvalue())
