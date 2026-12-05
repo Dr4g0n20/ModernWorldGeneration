@@ -9,6 +9,7 @@ import com.topeagleservers.modernworldgeneration.world.structure.PlainsTownGener
 import com.topeagleservers.modernworldgeneration.world.structure.PlainsVillageTemplates;
 import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
 import com.topeagleservers.modernworldgeneration.world.VillageLifeHandler;
+import com.topeagleservers.modernworldgeneration.world.SlimeChunkSpawnHandler;
 import com.topeagleservers.modernworldgeneration.command.CommandLocateTown;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
@@ -30,6 +31,7 @@ public class ModernWorldGeneration {
         PlainsVillageTemplates.configure(new File(event.getModConfigurationDirectory(), "modernworldgeneration/village_templates"));
         GameRegistry.registerWorldGenerator(new PlainsTownGenerator(), 20);
         MinecraftForge.EVENT_BUS.register(new VillageLifeHandler());
+        MinecraftForge.EVENT_BUS.register(new SlimeChunkSpawnHandler());
     }
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
