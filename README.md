@@ -31,9 +31,11 @@ Implemented in source (automated compilation verified; in-game testing still pen
 - A deterministic 3D terrain-density field with substantially taller, rougher mountain ranges and sharper peaks.
 - Rocky overhang shelves extending from steep mountain faces.
 - Sparse, irregular floating islands generated consistently across chunk borders.
+- More frequent configurable Overworld structures (villages, mineshafts, strongholds, ocean monuments and woodland mansions).
+- Custom cave systems are less numerous, longer and wider; surface shafts are less frequent.
 - An automated GitHub Actions build workflow.
 
-The current terrain system is still an intermediate step, not a complete 1.18 terrain engine. It reshapes vanilla-generated columns, then adds 3D density-based rock formations with irregular cavities and floating-island volumes. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials. The next stages will improve volumetric mountain shaping, then add rivers and larger 3D caves.
+The current terrain system is still an intermediate step, not a complete 1.18 terrain engine. It reshapes vanilla-generated columns, then adds 3D density-based rock formations with irregular cavities and floating-island volumes. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials; the mod adds a second layer of custom cave tunnels. Structure-frequency adjustments currently target configurable Overworld structures only. Nether fortresses and End cities still use their vanilla dimension generators and have not been adjusted.
 
 ## Planned implementation
 
@@ -41,7 +43,8 @@ The current terrain system is still an intermediate step, not a complete 1.18 te
 2. [Source added; build/test pending] Generate large-scale climate fields and broad biome regions using existing 1.12.2 biomes.
 3. [First pass added; build/test pending] Add broad rolling terrain and mountain ridges within the existing height limit.
 4. [Initial pass added; build/test pending] Improve volumetric mountain shaping, overhang continuity, and deep valleys.
-5. Implement modern-style river placement and expanded 3D cave carving.
+5. Improve modern-style river placement and tune expanded 3D cave carving.
+6. Extend structure-frequency controls to scattered-feature structures, Nether fortresses and End cities.
 6. Integrate and test 1.12.2-compatible surface rules, ores, lakes, and structures.
 7. Compile and test in a Forge 1.12.2 client/server environment; then tune chunk borders, spawn areas, and performance.
 
