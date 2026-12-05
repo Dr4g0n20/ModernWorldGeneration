@@ -34,15 +34,32 @@ public class PlainsTownGenerator implements IWorldGenerator {
     private static final ThreadLocal<Boolean> GENERATING_TOWN =
         new ThreadLocal<Boolean>();
 
-    private static final Building[] BUILDINGS = new Building[] {
-        new Building("houses/plains_small_house_1", -39, -25, Rotation.NONE),
-        new Building("houses/plains_medium_house_1", -15, -40, Rotation.NONE),
-        new Building("houses/plains_small_house_3", 14, -40, Rotation.CLOCKWISE_180),
-        new Building("houses/plains_small_house_4", 39, -22, Rotation.COUNTERCLOCKWISE_90),
-        new Building("houses/plains_big_house_1", 40, 12, Rotation.NONE),
-        new Building("houses/plains_medium_house_2", 15, 39, Rotation.NONE),
-        new Building("houses/plains_small_house_7", -16, 39, Rotation.CLOCKWISE_180),
-        new Building("houses/plains_small_house_8", -41, 12, Rotation.COUNTERCLOCKWISE_90),
+    private static final String[] RESIDENTIAL_HOUSES = new String[] {
+        "houses/plains_small_house_1",
+        "houses/plains_small_house_2",
+        "houses/plains_small_house_3",
+        "houses/plains_small_house_4",
+        "houses/plains_small_house_5",
+        "houses/plains_small_house_6",
+        "houses/plains_small_house_7",
+        "houses/plains_small_house_8",
+        "houses/plains_medium_house_1",
+        "houses/plains_medium_house_2",
+        "houses/plains_big_house_1"
+    };
+
+    private static final HousePlot[] HOUSE_PLOTS = new HousePlot[] {
+        new HousePlot(-39, -25, Rotation.NONE),
+        new HousePlot(-15, -40, Rotation.CLOCKWISE_90),
+        new HousePlot(14, -40, Rotation.CLOCKWISE_180),
+        new HousePlot(39, -22, Rotation.COUNTERCLOCKWISE_90),
+        new HousePlot(40, 12, Rotation.NONE),
+        new HousePlot(15, 39, Rotation.CLOCKWISE_90),
+        new HousePlot(-16, 39, Rotation.CLOCKWISE_180),
+        new HousePlot(-41, 12, Rotation.COUNTERCLOCKWISE_90)
+    };
+
+    private static final Building[] SPECIAL_BUILDINGS = new Building[] {
         new Building("houses/plains_library_1", -18, -12, Rotation.NONE),
         new Building("houses/plains_armorer_house_1", 12, -14, Rotation.CLOCKWISE_90),
         new Building("houses/plains_tool_smith_1", -12, 17, Rotation.CLOCKWISE_180),
@@ -149,31 +166,81 @@ public class PlainsTownGenerator implements IWorldGenerator {
     private void placeTown(World world, int centerX, int centerZ, long seed) {
         placePlaza(world, centerX, centerZ);
 
-        for (Building building : BUILDINGS) {
-            Template template = PlainsVillageTemplates.get(building.template);
+        Random houseRandom = new Random(seed ^ 0x41C64E6DL);
+        java.util.List<String> remainingHouses =
+            new java.util.ArrayList<String>(java.util.Arrays.asList(RESIDENTIAL_HOUSES));
+
+        for (HousePlot plot : HOUSE_PLOTS) {
+            String selectedHouse = chooseWeightedHouse(remainingHouses, houseRandom);
+            if (selectedHouse == null) {
+                continue;
+            }
+            Template template = PlainsVillageTemplates.get(selectedHouse);
             if (template == null) {
                 continue;
             }
+            placeBuilding(world, centerX, centerZ, template,
+                plot.offsetX, plot.offsetZ, plot.rotation);
+        }
 
-            int x = centerX + building.offsetX;
-            int z = centerZ + building.offsetZ;
-            BlockPos origin = findBuildingOrigin(world, template, x, z);
-            if (origin == null) {
-                continue;
+        for (Building building : SPECIAL_BUILDINGS) {
+            Template template = PlainsVillageTemplates.get(building.template);
+            if (template != null) {
+                placeBuilding(world, centerX, centerZ, template,
+                    building.offsetX, building.offsetZ, building.rotation);
             }
-
-            prepareTerrace(world, template, origin);
-            PlacementSettings settings = new PlacementSettings()
-                .setRotation(building.rotation)
-                .setMirror(Mirror.NONE)
-                .setIgnoreEntities(true);
-
-            template.addBlocksToWorld(world, origin, settings);
-            connectPath(world, centerX, centerZ, x, z);
         }
 
         placeCliffBridges(world, centerX, centerZ, seed);
         spawnVillagers(world, centerX, centerZ, seed);
+    }
+
+    /**
+     * Selects each residential design at most once per town. The Weight value
+     * is the template's actual non-air block count; a smaller count gives a
+     * larger selection chance, so compact houses are naturally more common.
+     */
+    private String chooseWeightedHouse(java.util.List<String> available, Random random) {
+        if (available.isEmpty()) {
+            return null;
+        }
+
+        int totalWeight = 0;
+        java.util.List<Integer> weights = new java.util.ArrayList<Integer>();
+        for (String name : available) {
+            Template template = PlainsVillageTemplates.get(name);
+            int blockCount = template == null ? 0 : template.getBlocks().size();
+            int weight = blockCount <= 0 ? 1 : Math.max(1, 10000 / blockCount);
+            weights.add(weight);
+            totalWeight += weight;
+        }
+
+        int choice = random.nextInt(totalWeight);
+        for (int i = 0; i < available.size(); i++) {
+            choice -= weights.get(i);
+            if (choice < 0) {
+                return available.remove(i);
+            }
+        }
+        return available.remove(available.size() - 1);
+    }
+
+    private void placeBuilding(World world, int centerX, int centerZ, Template template,
+                               int offsetX, int offsetZ, Rotation rotation) {
+        int x = centerX + offsetX;
+        int z = centerZ + offsetZ;
+        BlockPos origin = findBuildingOrigin(world, template, x, z);
+        if (origin == null) {
+            return;
+        }
+
+        prepareTerrace(world, template, origin);
+        PlacementSettings settings = new PlacementSettings()
+            .setRotation(rotation)
+            .setMirror(Mirror.NONE)
+            .setIgnoreEntities(true);
+        template.addBlocksToWorld(world, origin, settings);
+        connectPath(world, centerX, centerZ, x, z);
     }
 
     private BlockPos findBuildingOrigin(World world, Template template, int x, int z) {
@@ -340,6 +407,18 @@ public class PlainsTownGenerator implements IWorldGenerator {
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
             this.seed = seed;
+        }
+    }
+
+    private static final class HousePlot {
+        private final int offsetX;
+        private final int offsetZ;
+        private final Rotation rotation;
+
+        private HousePlot(int offsetX, int offsetZ, Rotation rotation) {
+            this.offsetX = offsetX;
+            this.offsetZ = offsetZ;
+            this.rotation = rotation;
         }
     }
 
