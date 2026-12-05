@@ -33,6 +33,8 @@ Implemented in source (automated compilation verified; in-game testing still pen
 - Sparse, irregular floating islands generated consistently across chunk borders.
 - More frequent configurable Overworld structures (villages, mineshafts, strongholds, ocean monuments and woodland mansions).
 - Custom cave systems are less numerous, longer and wider; surface shafts are less frequent.
+- A separate plains-town generator using converted modern-village templates, with a terrain suitability check, terraced building placement, paths, small bridges and villager spawning (first implementation; in-game testing pending).
+- A local converter for modern plains-village NBT templates, plus a loader for the converted files.
 - An automated GitHub Actions build workflow.
 
 The current terrain system is still an intermediate step, not a complete 1.18 terrain engine. It reshapes vanilla-generated columns, then adds 3D density-based rock formations with irregular cavities and floating-island volumes. Vanilla 1.12.2 still creates the base terrain, caves, ores, and surface materials; the mod adds a second layer of custom cave tunnels. Structure-frequency adjustments currently target configurable Overworld structures only. Nether fortresses and End cities still use their vanilla dimension generators and have not been adjusted.
@@ -47,6 +49,12 @@ The current terrain system is still an intermediate step, not a complete 1.18 te
 6. Extend structure-frequency controls to scattered-feature structures, Nether fortresses and End cities.
 6. Integrate and test 1.12.2-compatible surface rules, ores, lakes, and structures.
 7. Compile and test in a Forge 1.12.2 client/server environment; then tune chunk borders, spawn areas, and performance.
+
+## Modern plains towns (experimental)
+
+The first town-generation implementation is separate from vanilla villages. It only runs in the ModernWorldGeneration world type and only considers plains-biome sites. It checks the generated terrain for a moderate amount of height variation, then lays out converted modern plains houses, workshops, a library, a farm and an animal pen, with a central plaza, paths, small bridges and up to 24 villagers.
+
+To provide the building templates, follow [the local converter instructions](tools/README.md) using a modern Java Edition client JAR. Converted files must be present in `config/modernworldgeneration/village_templates/` on the server. The converter and generator are experimental: exact template compatibility, terrain placement, chunk-generation performance and villager behaviour still need in-game testing. If the templates are missing or insufficient, the town generator safely does nothing; vanilla villages remain enabled.
 
 ## Installation (when a release is available)
 
