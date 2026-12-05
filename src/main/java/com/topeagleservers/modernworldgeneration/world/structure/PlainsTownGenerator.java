@@ -36,11 +36,11 @@ public class PlainsTownGenerator implements IWorldGenerator {
 
     private static final Building[] BUILDINGS = new Building[] {
         new Building("houses/plains_small_house_1", -39, -25, Rotation.NONE),
-        new Building("houses/plains_small_house_2", -15, -40, Rotation.CLOCKWISE_90),
+        new Building("houses/plains_medium_house_1", -15, -40, Rotation.NONE),
         new Building("houses/plains_small_house_3", 14, -40, Rotation.CLOCKWISE_180),
         new Building("houses/plains_small_house_4", 39, -22, Rotation.COUNTERCLOCKWISE_90),
-        new Building("houses/plains_small_house_5", 40, 12, Rotation.NONE),
-        new Building("houses/plains_small_house_6", 15, 39, Rotation.CLOCKWISE_90),
+        new Building("houses/plains_big_house_1", 40, 12, Rotation.NONE),
+        new Building("houses/plains_medium_house_2", 15, 39, Rotation.NONE),
         new Building("houses/plains_small_house_7", -16, 39, Rotation.CLOCKWISE_180),
         new Building("houses/plains_small_house_8", -41, 12, Rotation.COUNTERCLOCKWISE_90),
         new Building("houses/plains_library_1", -18, -12, Rotation.NONE),
