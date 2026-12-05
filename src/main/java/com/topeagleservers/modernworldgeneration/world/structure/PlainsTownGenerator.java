@@ -390,6 +390,44 @@ public class PlainsTownGenerator implements IWorldGenerator {
         }
     }
 
+    /**
+     * Finds the nearest deterministic town site that passes the same biome
+     * and terrain checks used by world generation. Searches up to 12 grid
+     * cells in each direction (roughly 6,000 blocks).
+     */
+    public BlockPos findNearestTown(World world, BlockPos origin) {
+        if (world.getWorldType() != ModernWorldType.INSTANCE
+            || world.provider.getDimension() != 0
+            || !PlainsVillageTemplates.hasMinimumBuildings()) {
+            return null;
+        }
+
+        int originCellX = Math.floorDiv(origin.getX() >> 4, GRID_CHUNKS);
+        int originCellZ = Math.floorDiv(origin.getZ() >> 4, GRID_CHUNKS);
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (int dz = -12; dz <= 12; dz++) {
+            for (int dx = -12; dx <= 12; dx++) {
+                Candidate candidate = candidate(world.getSeed(),
+                    originCellX + dx, originCellZ + dz);
+                int centerX = (candidate.chunkX << 4) + 8;
+                int centerZ = (candidate.chunkZ << 4) + 8;
+                double distance = origin.distanceSq(centerX, origin.getY(), centerZ);
+
+                if (distance >= nearestDistance || !isPlainsSite(world, centerX, centerZ)
+                    || !hasSuitableFinishedTerrain(world, centerX, centerZ)) {
+                    continue;
+                }
+
+                nearestDistance = distance;
+                nearest = new BlockPos(centerX,
+                    world.getHeight(new BlockPos(centerX, 0, centerZ)).getY(), centerZ);
+            }
+        }
+        return nearest;
+    }
+
     private Candidate candidate(long worldSeed, int cellX, int cellZ) {
         long seed = mix(worldSeed
             ^ ((long) cellX * 341873128712L)
