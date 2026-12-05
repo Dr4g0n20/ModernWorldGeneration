@@ -97,7 +97,7 @@ public class PlainsTownGenerator implements IWorldGenerator {
 
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
                 for (int cx = minChunkX; cx <= maxChunkX; cx++) {
-                    world.getChunkFromChunkCoords(cx, cz);
+                    world.getChunkProvider().provideChunk(cx, cz);
                 }
             }
 
