@@ -76,6 +76,11 @@ public final class PlainsVillageTemplates {
                 CACHE.put(relativeName, house);
                 return house;
             }
+            if (isSpecializedBuilding(relativeName)) {
+                Template building = createSpecializedBuilding(relativeName);
+                CACHE.put(relativeName, building);
+                return building;
+            }
             CACHE.put(relativeName, null);
             return null;
         }
@@ -94,6 +99,179 @@ public final class PlainsVillageTemplates {
 
     public static synchronized int getLoadedCount() {
         return loadedCount;
+    }
+
+    private static boolean isSpecializedBuilding(String name) {
+        return name.matches("houses/plains_(library_1|armorer_house_1|tool_smith_1|butcher_shop_1|large_farm_1|animal_pen_3|cartographer_house_1|cleric_house_1|fisherman_house_1|fletcher_house_1|shepherd_house_1|weaponsmith_house_1|leatherworker_house_1|mason_house_1)");
+    }
+
+    /**
+     * Hand-built 1.12.2 profession and work-area buildings. These are original
+     * adaptations using blocks available in 1.12.2, not copied modern assets.
+     */
+    private static Template createSpecializedBuilding(String name) {
+        String id = name.substring("houses/plains_".length());
+        String wallBlock = "minecraft:stained_hardened_clay";
+        String wallProperties = "color=white";
+        String workstation = "minecraft:crafting_table";
+        String workstationProperties = "";
+        boolean outdoorWorkArea = false;
+
+        if (id.startsWith("library")) {
+            wallProperties = "color=light_blue";
+            workstation = "minecraft:bookshelf";
+        } else if (id.startsWith("armorer")) {
+            wallProperties = "color=gray";
+            workstation = "minecraft:anvil";
+            workstationProperties = "damage=0,facing=north";
+        } else if (id.startsWith("tool_smith")) {
+            wallProperties = "color=silver";
+            workstation = "minecraft:crafting_table";
+        } else if (id.startsWith("butcher")) {
+            wallProperties = "color=red";
+            workstation = "minecraft:cauldron";
+            workstationProperties = "level=0";
+        } else if (id.startsWith("cartographer")) {
+            wallProperties = "color=blue";
+            workstation = "minecraft:crafting_table";
+        } else if (id.startsWith("cleric")) {
+            wallProperties = "color=purple";
+            workstation = "minecraft:brewing_stand";
+        } else if (id.startsWith("fisherman")) {
+            wallProperties = "color=cyan";
+            workstation = "minecraft:cauldron";
+            workstationProperties = "level=3";
+        } else if (id.startsWith("fletcher")) {
+            wallProperties = "color=lime";
+            workstation = "minecraft:crafting_table";
+        } else if (id.startsWith("shepherd")) {
+            wallProperties = "color=yellow";
+            workstation = "minecraft:wool";
+            workstationProperties = "color=white";
+        } else if (id.startsWith("weaponsmith")) {
+            wallProperties = "color=black";
+            workstation = "minecraft:anvil";
+            workstationProperties = "damage=0,facing=north";
+        } else if (id.startsWith("leatherworker")) {
+            wallProperties = "color=brown";
+            workstation = "minecraft:cauldron";
+            workstationProperties = "level=0";
+        } else if (id.startsWith("mason")) {
+            wallBlock = "minecraft:stonebrick";
+            wallProperties = "";
+            workstation = "minecraft:furnace";
+            workstationProperties = "facing=north,lit=false";
+        } else if (id.startsWith("large_farm")) {
+            wallProperties = "color=green";
+            outdoorWorkArea = true;
+        } else if (id.startsWith("animal_pen")) {
+            wallProperties = "color=orange";
+            outdoorWorkArea = true;
+        }
+
+        int width = 9;
+        int depth = 9;
+        NBTTagCompound rootTag = new NBTTagCompound();
+        rootTag.setTag("size", new NBTTagIntArray(new int[] {width, 8, depth}));
+        NBTTagList palette = new NBTTagList();
+        NBTTagList blocks = new NBTTagList();
+        Map<String, Integer> paletteIds = new HashMap<String, Integer>();
+
+        // Foundation and timber-framed walls.
+        for (int x = 1; x <= 7; x++) {
+            for (int z = 1; z <= 7; z++) {
+                addBlock(blocks, palette, paletteIds, x, 0, z,
+                    "minecraft:planks", "variant=oak");
+            }
+        }
+        for (int y = 1; y <= 3; y++) {
+            for (int x = 1; x <= 7; x++) {
+                for (int z = 1; z <= 7; z++) {
+                    boolean edge = x == 1 || x == 7 || z == 1 || z == 7;
+                    if (!edge) continue;
+                    boolean corner = (x == 1 || x == 7) && (z == 1 || z == 7);
+                    if (corner) {
+                        addBlock(blocks, palette, paletteIds, x, y, z,
+                            "minecraft:log", "axis=y,variant=oak");
+                    } else if (z == 1 && x == 4 && y <= 2) {
+                        // Leave the front doorway open.
+                    } else if (y == 2 && ((x == 4 && z == 7) || (z == 4 && x == 7))) {
+                        addBlock(blocks, palette, paletteIds, x, y, z,
+                            "minecraft:glass_pane", "");
+                    } else {
+                        addBlock(blocks, palette, paletteIds, x, y, z,
+                            wallBlock, wallProperties);
+                    }
+                }
+            }
+        }
+        addBlock(blocks, palette, paletteIds, 4, 1, 1, "minecraft:wooden_door",
+            "facing=south,half=lower,hinge=left,open=false,powered=false");
+        addBlock(blocks, palette, paletteIds, 4, 2, 1, "minecraft:wooden_door",
+            "facing=south,half=upper,hinge=left,open=false,powered=false");
+        addBlock(blocks, palette, paletteIds, 4, 0, 0, "minecraft:wooden_stairs",
+            "facing=south,half=bottom,shape=straight");
+
+        // Roof eaves and raised central ridge.
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 0; z <= 8; z++) {
+                if (x == 0 || x == 8 || z == 0 || z == 8) {
+                    String facing = z == 0 ? "north" : (z == 8 ? "south" : (x == 0 ? "west" : "east"));
+                    addBlock(blocks, palette, paletteIds, x, 4, z,
+                        "minecraft:wooden_stairs",
+                        "facing=" + facing + ",half=bottom,shape=straight");
+                } else if (x >= 2 && x <= 6 && z >= 2 && z <= 6) {
+                    addBlock(blocks, palette, paletteIds, x, 4, z,
+                        "minecraft:planks", "variant=oak");
+                }
+            }
+        }
+        for (int x = 3; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                addBlock(blocks, palette, paletteIds, x, 5, z,
+                    "minecraft:planks", "variant=oak");
+            }
+        }
+
+        if (id.startsWith("large_farm")) {
+            // A compact irrigated crop plot attached to the farmhouse.
+            for (int x = 0; x <= 2; x++) {
+                for (int z = 3; z <= 7; z++) {
+                    addBlock(blocks, palette, paletteIds, x, 0, z,
+                        "minecraft:farmland", "moisture=7");
+                    addBlock(blocks, palette, paletteIds, x, 1, z,
+                        "minecraft:wheat", "age=7");
+                }
+            }
+            addBlock(blocks, palette, paletteIds, 1, 0, 2, "minecraft:water", "level=0");
+        } else if (id.startsWith("animal_pen")) {
+            for (int x = 0; x <= 8; x++) {
+                for (int z = 0; z <= 8; z++) {
+                    if (x == 0 || x == 8 || z == 0 || z == 8) {
+                        addBlock(blocks, palette, paletteIds, x, 0, z,
+                            "minecraft:fence", "");
+                    }
+                }
+            }
+            addBlock(blocks, palette, paletteIds, 4, 0, 0,
+                "minecraft:fence_gate", "facing=south,open=false,powered=false");
+        } else {
+            addBlock(blocks, palette, paletteIds, 4, 1, 4,
+                workstation, workstationProperties);
+            addBlock(blocks, palette, paletteIds, 5, 1, 4,
+                "minecraft:crafting_table", "");
+            if (id.startsWith("cleric")) {
+                addBlock(blocks, palette, paletteIds, 3, 1, 4,
+                    "minecraft:nether_wart", "age=3");
+            }
+        }
+
+        rootTag.setTag("palette", palette);
+        rootTag.setTag("blocks", blocks);
+        rootTag.setTag("entities", new NBTTagList());
+        Template template = new Template();
+        template.read(rootTag);
+        return template;
     }
 
     /**
