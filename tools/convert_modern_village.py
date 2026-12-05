@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import gzip
 import io
 import sys
 import zipfile
@@ -197,7 +198,7 @@ def remap_block(name: str, properties: dict[str, str]) -> tuple[str, dict[str, s
     return f"minecraft:{path}", properties, None
 
 def convert_template(raw: bytes, source_name: str, warnings: collections.Counter) -> bytes:
-    source = nbtlib.File.parse(io.BytesIO(raw), gzipped=True)
+    source = nbtlib.load(io.BytesIO(raw), gzipped=True)
     palette = source.get("palette")
     if palette is None:
         raise ValueError(f"{source_name}: missing palette; unsupported structure format")
@@ -225,8 +226,8 @@ def convert_template(raw: bytes, source_name: str, warnings: collections.Counter
         del source["entities"]
 
     output = io.BytesIO()
-    source.save(output, gzipped=True)
-    return output.getvalue()
+    source.write(output)
+    return gzip.compress(output.getvalue())
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
