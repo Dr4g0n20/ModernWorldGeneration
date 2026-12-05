@@ -9,7 +9,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biomes;
+import net.minecraft.init.Biomes;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraft.world.gen.structure.template.PlacementSettings;
@@ -97,7 +97,7 @@ public class PlainsTownGenerator implements IWorldGenerator {
 
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
                 for (int cx = minChunkX; cx <= maxChunkX; cx++) {
-                    world.getChunkFromBlockCoords(new BlockPos((cx << 4) + 8, 64, (cz << 4) + 8));
+                    world.getChunkFromChunkCoords(cx, cz);
                 }
             }
 
