@@ -30,16 +30,8 @@ public final class PlainsVillageTemplates {
 
     public static synchronized boolean hasMinimumBuildings() {
         int available = 0;
-        String[] required = {
-            "houses/plains_small_house_1",
-            "houses/plains_small_house_2",
-            "houses/plains_small_house_3",
-            "houses/plains_small_house_4",
-            "houses/plains_library_1",
-            "houses/plains_armorer_house_1"
-        };
-        for (String name : required) {
-            if (get(name) != null) {
+        for (int i = 1; i <= 8; i++) {
+            if (get("houses/plains_small_house_" + i) != null) {
                 available++;
             }
         }
