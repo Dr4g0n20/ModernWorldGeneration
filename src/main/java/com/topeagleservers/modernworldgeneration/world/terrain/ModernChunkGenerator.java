@@ -29,6 +29,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     private final TerrainDensity terrainDensity;
     private final NaturalArchGenerator naturalArchGenerator;
     private final ExposedOreGenerator exposedOreGenerator;
+    private final UndergroundEcosystemGenerator undergroundEcosystemGenerator;
     private final long terrainSeed;
     private final World world;
 
@@ -37,6 +38,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         this.terrainDensity = new TerrainDensity(seed);
         this.naturalArchGenerator = new NaturalArchGenerator(seed, terrainDensity);
         this.exposedOreGenerator = new ExposedOreGenerator(world, seed);
+        this.undergroundEcosystemGenerator = new UndergroundEcosystemGenerator(world, seed);
         this.terrainSeed = seed;
         this.world = world;
     }
@@ -72,6 +74,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         addVolumetricOverhangs(chunk, chunkX, chunkZ, heights);
         addFloatingIslands(chunk, chunkX, chunkZ);
         naturalArchGenerator.generate(chunk, chunkX, chunkZ);
+        undergroundEcosystemGenerator.generate(chunk, chunkX, chunkZ);
 
         chunk.generateSkylightMap();
         return chunk;
