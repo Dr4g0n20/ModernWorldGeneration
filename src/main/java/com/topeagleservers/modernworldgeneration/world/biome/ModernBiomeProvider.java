@@ -106,7 +106,7 @@ public class ModernBiomeProvider extends BiomeProvider {
         // Low-frequency fields create broad climate zones instead of tiny biome patches.
         double continental = octaveNoise(x, z, 0.00075, 3, 0.52);
         double temperature = octaveNoise(x + 19000, z - 7000, 0.00055, 3, 0.5);
-        double humidity = octaveNoise(x - 11000, z + 23000, 0.0008, 3, 0.5);
+        double humidity = octaveNoise(x - 11000, z + 23000, 0.00062, 3, 0.5);
         double ruggedness = octaveNoise(x + 47000, z + 31000, 0.0018, 2, 0.5);
 
         // Broad oceans and coastlines.
@@ -132,10 +132,10 @@ public class ModernBiomeProvider extends BiomeProvider {
             if (humidity < 0.18) return Biomes.SAVANNA;
             return Biomes.JUNGLE;
         }
-        if (humidity > 0.48) return Biomes.ROOFED_FOREST;
-        if (humidity > 0.20) return Biomes.FOREST;
-        if (humidity < -0.38) return Biomes.PLAINS;
-        if (humidity < -0.12) return Biomes.BIRCH_FOREST;
+        if (humidity > 0.42) return Biomes.ROOFED_FOREST;
+        if (humidity > 0.12) return Biomes.FOREST;
+        if (humidity < -0.42) return Biomes.PLAINS;
+        if (humidity < -0.08) return Biomes.BIRCH_FOREST;
         return Biomes.PLAINS;
     }
 
