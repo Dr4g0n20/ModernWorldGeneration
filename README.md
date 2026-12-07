@@ -81,3 +81,8 @@ The Modern world type now creates occasional large stone arches and natural brid
 After vanilla population, exposed natural stone in the Overworld has a 15% conversion chance below sea level (Y below 63) and a 5% chance at or above sea level. Ore selection follows vanilla 1.12.2 height restrictions and relative ore weights: high elevations mainly produce coal, while deeper levels can produce iron, gold, redstone, diamond, lapis and biome-restricted emerald. The normal vanilla ore pass is retained.
 
 These generation changes affect newly generated chunks. They need in-game testing for visual quality, ore balance and chunk-generation performance.
+
+
+### Exposed ore veins
+
+The exposed-stone ore pass groups its target ore blocks into connected veins rather than placing isolated ore blocks. Each vein begins at a source stone block and grows through adjacent exposed stone. Vein sizes use ore-specific vanilla-style ranges (coal 10–17, iron/gold 5–9, redstone/diamond 4–8, lapis 4–7, emerald 1). The source count is estimated from the height-weighted average vein size and adjusted if the actual connected surface yields smaller veins. The 15% below-sea-level and 5% above-sea-level targets are measured separately against exposed stone where at least one normally distributed ore is valid.
