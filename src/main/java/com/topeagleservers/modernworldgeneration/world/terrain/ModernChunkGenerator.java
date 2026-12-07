@@ -96,15 +96,19 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
             }
         }
 
-        // Reduced spacing increases village, monument and mansion attempts.
-        options.addProperty("villageDistance", 22);
+        // Roughly triple the regional density of vanilla Overworld structures.
+        // Spacing is reduced by about sqrt(3), since structure attempts occupy
+        // a two-dimensional grid. Nether and End use separate generators.
+        options.addProperty("villageDistance", 18);
         options.addProperty("villageSeparation", 5);
-        options.addProperty("oceanMonumentDistance", 22);
-        options.addProperty("oceanMonumentSeparation", 3);
-        options.addProperty("woodlandMansionDistance", 54);
-        options.addProperty("woodlandMansionSeparation", 13);
+        options.addProperty("scatteredFeatureDistance", 18);
+        options.addProperty("scatteredFeatureSeparation", 5);
+        options.addProperty("oceanMonumentDistance", 18);
+        options.addProperty("oceanMonumentSeparation", 5);
+        options.addProperty("woodlandMansionDistance", 46);
+        options.addProperty("woodlandMansionSeparation", 12);
         options.addProperty("strongholdCount", 384);
-        options.addProperty("mineshaftChance", 0.03);
+        options.addProperty("mineshaftChance", 0.012);
         return GSON.toJson(options);
     }
 
