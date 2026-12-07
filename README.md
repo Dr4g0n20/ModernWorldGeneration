@@ -50,6 +50,19 @@ The current terrain system is still an intermediate step, not a complete 1.18 te
 6. Integrate and test 1.12.2-compatible surface rules, ores, lakes, and structures.
 7. Compile and test in a Forge 1.12.2 client/server environment; then tune chunk borders, spawn areas, and performance.
 
+## World, underground and village expansion (new first pass)
+
+The current expansion adds:
+
+- Larger cave networks with more tunnel systems, wider passages and large branching chambers.
+- Underground lake basins in some low caverns, with occasional vertical water columns that resemble waterfalls.
+- More frequent mineshafts, while retaining vanilla underground structure generation.
+- Taller mountain ridges and broader forest/roofed-forest regions.
+- Larger generated plains-town populations (up to 32 initial villagers), more frequent food-free villager growth, and iron-golem support starting from smaller village populations.
+- Natural spawn pack targets of 6 for passive, water and ambient creatures, and 4 for hostile monsters. This changes the registered biome spawn lists globally while the mod is loaded, so it affects natural spawning in all worlds on that modded server/client; spawners are not changed.
+
+All terrain and structure additions are deterministic from the world seed. Existing chunks are not retroactively changed. The new cave water features, larger chambers, town layouts, and mob pack behaviour still require in-game testing for visual quality, chunk-edge consistency, and server performance.
+
 ## Modern plains towns (experimental)
 
 The first town-generation implementation is separate from vanilla villages. It only runs in the ModernWorldGeneration world type and only considers plains-biome sites. It checks the generated terrain for a moderate amount of height variation, then lays out converted modern plains houses, workshops, a library, a farm and an animal pen, with a central plaza, paths, small bridges and up to 24 villagers.
