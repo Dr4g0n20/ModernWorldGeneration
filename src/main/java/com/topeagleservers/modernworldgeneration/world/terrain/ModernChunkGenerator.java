@@ -229,14 +229,16 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
             ^ ((long) chunkZ * 132897987541L)
             ^ 0x2F6E2B1D4C3A5967L));
 
-        // Frequent common ores, with progressively fewer precious-ore veins.
-        addCaveOreVeins(chunk, Blocks.COAL_ORE, 28, 5, 9, 8, 128, random);
-        addCaveOreVeins(chunk, Blocks.IRON_ORE, 20, 5, 8, 8, 64, random);
-        addCaveOreVeins(chunk, Blocks.GOLD_ORE, 10, 4, 7, 5, 32, random);
-        addCaveOreVeins(chunk, Blocks.REDSTONE_ORE, 9, 4, 7, 5, 16, random);
-        addCaveOreVeins(chunk, Blocks.LAPIS_ORE, 6, 4, 7, 5, 32, random);
-        addCaveOreVeins(chunk, Blocks.DIAMOND_ORE, 6, 3, 6, 5, 16, random);
-        addCaveOreVeins(chunk, Blocks.EMERALD_ORE, 2, 2, 4, 4, 32, random);
+        // Strongly enrich cave walls with exposed ore clusters. Common ores
+        // are abundant; iron-tier-and-better ores are also noticeably easier
+        // to find, while emerald remains the rarest.
+        addCaveOreVeins(chunk, Blocks.COAL_ORE, 48, 5, 10, 8, 128, random);
+        addCaveOreVeins(chunk, Blocks.IRON_ORE, 36, 5, 9, 8, 64, random);
+        addCaveOreVeins(chunk, Blocks.GOLD_ORE, 20, 4, 8, 5, 32, random);
+        addCaveOreVeins(chunk, Blocks.REDSTONE_ORE, 18, 4, 8, 5, 16, random);
+        addCaveOreVeins(chunk, Blocks.LAPIS_ORE, 12, 4, 8, 5, 32, random);
+        addCaveOreVeins(chunk, Blocks.DIAMOND_ORE, 12, 3, 7, 5, 16, random);
+        addCaveOreVeins(chunk, Blocks.EMERALD_ORE, 4, 2, 5, 4, 32, random);
     }
 
     private void addCaveOreVeins(Chunk chunk, net.minecraft.block.Block ore,
