@@ -57,7 +57,7 @@ public class TerrainDensity {
         double baseHeight = 69.0
             + continentalness * 22.0
             - erosion * 8.0
-            + mountainMask * ridges * 112.0;
+            + mountainMask * ridges * 138.0;
 
         double detail = noise3D(
             x * 0.012,
