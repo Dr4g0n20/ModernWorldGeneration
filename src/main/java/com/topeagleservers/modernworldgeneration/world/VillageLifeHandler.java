@@ -17,9 +17,9 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  */
 public class VillageLifeHandler {
     private static final int CHECK_INTERVAL = 20;
-    private static final int NATURAL_BABY_CHANCE = 2400;
-    private static final int GOLEM_CHANCE = 2400;
-    private static final int BREEDING_COOLDOWN = 6000;
+    private static final int NATURAL_BABY_CHANCE = 1200;
+    private static final int GOLEM_CHANCE = 1200;
+    private static final int BREEDING_COOLDOWN = 3600;
     private static final int MAX_GOLEMS = 4;
 
     @SubscribeEvent
@@ -63,11 +63,11 @@ public class VillageLifeHandler {
 
         // Three villagers are enough to begin supporting a golem. The cap
         // scales with population so small villages do not become overcrowded.
-        if (villagers.size() < 3 || world.rand.nextInt(GOLEM_CHANCE) != 0) {
+        if (villagers.size() < 2 || world.rand.nextInt(GOLEM_CHANCE) != 0) {
             return;
         }
 
-        int golemLimit = Math.min(MAX_GOLEMS, Math.max(1, villagers.size() / 3));
+        int golemLimit = Math.min(MAX_GOLEMS, Math.max(1, villagers.size() / 2));
         List<EntityIronGolem> golems = world.getEntitiesWithinAABB(
             EntityIronGolem.class, area);
         if (golems.size() >= golemLimit) {
