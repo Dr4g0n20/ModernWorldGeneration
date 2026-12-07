@@ -17,10 +17,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  * natural-spawn cycle, so the normal hostile-mob cap does not block them.
  */
 public class SlimeChunkSpawnHandler {
-    private static final int CHECK_INTERVAL = 40;
+    private static final int CHECK_INTERVAL = 10;
     private static final int SEARCH_RADIUS_CHUNKS = 1;
     private static final int MAX_LOCAL_SLIMES = 16;
-    private static final int SPAWN_ATTEMPTS = 16;
+    private static final int SPAWN_ATTEMPTS = 32;
 
     @SubscribeEvent
     public void onPlayerUpdate(LivingEvent.LivingUpdateEvent event) {
