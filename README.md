@@ -72,3 +72,12 @@ To provide the building templates, follow [the local converter instructions](too
 ## Installation (when a release is available)
 
 Install the matching Forge 1.12.2 build on the server and every client that joins, then select the ModernWorldGeneration world type when creating a new world. Do not install this unfinished repository as a playable mod yet.
+
+
+## Natural stone arches and exposed ores
+
+The Modern world type now creates occasional large stone arches and natural bridges from existing Overworld stone. They are deterministic across chunk borders and use no custom blocks or structure templates. The formations can rise from lower terrain or connect high mountain slopes.
+
+After vanilla population, exposed natural stone in the Overworld has a 15% conversion chance below sea level (Y below 63) and a 5% chance at or above sea level. Ore selection follows vanilla 1.12.2 height restrictions and relative ore weights: high elevations mainly produce coal, while deeper levels can produce iron, gold, redstone, diamond, lapis and biome-restricted emerald. The normal vanilla ore pass is retained.
+
+These generation changes affect newly generated chunks. They need in-game testing for visual quality, ore balance and chunk-generation performance.
