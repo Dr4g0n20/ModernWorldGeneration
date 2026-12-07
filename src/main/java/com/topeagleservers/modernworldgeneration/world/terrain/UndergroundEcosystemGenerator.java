@@ -2,6 +2,7 @@ package com.topeagleservers.modernworldgeneration.world.terrain;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockVine;
+import net.minecraft.block.BlockTallGrass;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
@@ -46,6 +47,11 @@ public class UndergroundEcosystemGenerator {
 
             int radius = 2 + random.nextInt(4);
             int decorations = 8 + random.nextInt(17);
+            boolean sunlit = hasDirectSkyAccess(chunk, floor.up());
+
+            if (sunlit) {
+                decorateSunlitPatch(chunk, floor, radius, random);
+            }
             for (int i = 0; i < decorations; i++) {
                 int px = x + random.nextInt(radius * 2 + 1) - radius;
                 int pz = z + random.nextInt(radius * 2 + 1) - radius;
@@ -61,7 +67,9 @@ public class UndergroundEcosystemGenerator {
 
                 BlockPos ground = new BlockPos(px, py, pz);
                 BlockPos plant = ground.up();
-                if (random.nextInt(100) < 68) {
+                if (hasDirectSkyAccess(chunk, plant)) {
+                    placeSunlitPlant(chunk, ground, plant, random);
+                } else if (random.nextInt(100) < 68) {
                     placeMushroom(chunk, plant, random);
                 } else {
                     placeWallVine(chunk, plant, random);
@@ -73,6 +81,66 @@ public class UndergroundEcosystemGenerator {
             if (random.nextInt(4) == 0) {
                 decorateNearbyWater(chunk, chunkX, chunkZ, x, y, z, radius, random);
             }
+        }
+    }
+
+
+    /**
+     * Detects a genuine vertical opening to the sky. Only open shafts receive
+     * sun-loving plants, while shaded caves retain their mushroom-and-vine character.
+     */
+    private boolean hasDirectSkyAccess(Chunk chunk, BlockPos pos) {
+        for (int y = pos.getY(); y < 256; y++) {
+            BlockPos check = new BlockPos(pos.getX(), y, pos.getZ());
+            if (chunk.getBlockState(check).getBlock() != Blocks.AIR) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void decorateSunlitPatch(Chunk chunk, BlockPos center, int radius, Random random) {
+        int attempts = 5 + random.nextInt(8);
+        for (int i = 0; i < attempts; i++) {
+            int x = center.getX() + random.nextInt(radius * 2 + 1) - radius;
+            int z = center.getZ() + random.nextInt(radius * 2 + 1) - radius;
+            BlockPos ground = new BlockPos(x, center.getY(), z);
+            if (!isCaveFloor(chunk, ground) || !hasDirectSkyAccess(chunk, ground.up())) {
+                continue;
+            }
+            placeSunlitPlant(chunk, ground, ground.up(), random);
+        }
+    }
+
+    private void placeSunlitPlant(Chunk chunk, BlockPos ground, BlockPos plant, Random random) {
+        if (plant.getY() >= 250
+            || chunk.getBlockState(plant).getBlock() != Blocks.AIR
+            || chunk.getBlockState(plant.up()).getBlock() != Blocks.AIR
+            || !hasDirectSkyAccess(chunk, plant)) {
+            return;
+        }
+
+        Block groundBlock = chunk.getBlockState(ground).getBlock();
+        if (!isNaturalGround(groundBlock)) {
+            return;
+        }
+
+        if (groundBlock == Blocks.STONE || groundBlock == Blocks.GRAVEL
+            || groundBlock == Blocks.SAND) {
+            chunk.setBlockState(ground, Blocks.DIRT.getDefaultState());
+        }
+        chunk.setBlockState(ground, Blocks.GRASS.getDefaultState());
+
+        int choice = random.nextInt(10);
+        if (choice < 5) {
+            BlockTallGrass.EnumType type = random.nextInt(4) == 0
+                ? BlockTallGrass.EnumType.FERN : BlockTallGrass.EnumType.GRASS;
+            chunk.setBlockState(plant,
+                Blocks.TALLGRASS.getDefaultState().withProperty(BlockTallGrass.TYPE, type));
+        } else if (choice < 8) {
+            chunk.setBlockState(plant, Blocks.YELLOW_FLOWER.getDefaultState());
+        } else {
+            chunk.setBlockState(plant, Blocks.RED_FLOWER.getDefaultState());
         }
     }
 
