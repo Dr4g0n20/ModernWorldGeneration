@@ -8,7 +8,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChunkGeneratorOverworld;
-import net.minecraft.world.gen.feature.WorldGenMinable;
 
 import java.util.Random;
 
@@ -28,12 +27,16 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     private static final Gson GSON = new Gson();
 
     private final TerrainDensity terrainDensity;
+    private final NaturalArchGenerator naturalArchGenerator;
+    private final ExposedOreGenerator exposedOreGenerator;
     private final long terrainSeed;
     private final World world;
 
     public ModernChunkGenerator(World world, long seed, boolean mapFeaturesEnabled, String generatorOptions) {
         super(world, seed, mapFeaturesEnabled, increaseStructureFrequency(generatorOptions));
         this.terrainDensity = new TerrainDensity(seed);
+        this.naturalArchGenerator = new NaturalArchGenerator(seed, terrainDensity);
+        this.exposedOreGenerator = new ExposedOreGenerator(world, seed);
         this.terrainSeed = seed;
         this.world = world;
     }
@@ -68,7 +71,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         carveLargerCaves(chunk, chunkX, chunkZ);
         addVolumetricOverhangs(chunk, chunkX, chunkZ, heights);
         addFloatingIslands(chunk, chunkX, chunkZ);
-        addCaveOres(chunk, chunkX, chunkZ);
+        naturalArchGenerator.generate(chunk, chunkX, chunkZ);
 
         chunk.generateSkylightMap();
         return chunk;
@@ -276,125 +279,14 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
     }
 
     /**
-     * Places additional ore veins directly into exposed cave walls after all
-     * custom cave carving is complete. Only stone touching cave air is used,
-     * so this pass enriches caves rather than increasing surface ore exposure.
-     */
-    private void addCaveOres(Chunk chunk, int chunkX, int chunkZ) {
-        if (world.provider.getDimension() != 0) {
-            return;
-        }
-
-        Random random = new Random(mix(terrainSeed
-            ^ ((long) chunkX * 341873128712L)
-            ^ ((long) chunkZ * 132897987541L)
-            ^ 0x2F6E2B1D4C3A5967L));
-
-        // Strongly enrich cave walls with exposed ore clusters. Common ores
-        // are abundant; iron-tier-and-better ores are also noticeably easier
-        // to find, while emerald remains the rarest.
-        addCaveOreVeins(chunk, Blocks.COAL_ORE, 48, 5, 10, 8, 128, random);
-        addCaveOreVeins(chunk, Blocks.IRON_ORE, 36, 5, 9, 8, 64, random);
-        addCaveOreVeins(chunk, Blocks.GOLD_ORE, 20, 4, 8, 5, 32, random);
-        addCaveOreVeins(chunk, Blocks.REDSTONE_ORE, 18, 4, 8, 5, 16, random);
-        addCaveOreVeins(chunk, Blocks.LAPIS_ORE, 12, 4, 8, 5, 32, random);
-        addCaveOreVeins(chunk, Blocks.DIAMOND_ORE, 12, 3, 7, 5, 16, random);
-        addCaveOreVeins(chunk, Blocks.EMERALD_ORE, 4, 2, 5, 4, 32, random);
-    }
-
-    private void addCaveOreVeins(Chunk chunk, net.minecraft.block.Block ore,
-                                 int attempts, int minVeinSize, int maxVeinSize,
-                                 int minY, int maxY, Random random) {
-        for (int attempt = 0; attempt < attempts; attempt++) {
-            BlockPos start = null;
-
-            // Find a stone block that is visibly part of a cave wall.
-            for (int search = 0; search < 80 && start == null; search++) {
-                int x = 1 + random.nextInt(14);
-                int y = minY + random.nextInt(maxY - minY + 1);
-                int z = 1 + random.nextInt(14);
-                BlockPos candidate = new BlockPos((chunk.x << 4) + x, y, (chunk.z << 4) + z);
-                if (isCaveWallStone(chunk, candidate)) {
-                    start = candidate;
-                }
-            }
-
-            if (start == null) {
-                continue;
-            }
-
-            int veinSize = minVeinSize + random.nextInt(maxVeinSize - minVeinSize + 1);
-            BlockPos cursor = start;
-            for (int placed = 0; placed < veinSize; placed++) {
-                // Small random walks create irregular, exposed clusters.
-                BlockPos candidate = cursor.add(
-                    random.nextInt(3) - 1,
-                    random.nextInt(3) - 1,
-                    random.nextInt(3) - 1
-                );
-                if (candidate.getY() >= minY && candidate.getY() <= maxY
-                    && candidate.getX() > (chunk.x << 4)
-                    && candidate.getX() < (chunk.x << 4) + 15
-                    && candidate.getZ() > (chunk.z << 4)
-                    && candidate.getZ() < (chunk.z << 4) + 15
-                    && isCaveWallStone(chunk, candidate)) {
-                    chunk.setBlockState(candidate, ore.getDefaultState());
-                    cursor = candidate;
-                } else if (isCaveWallStone(chunk, cursor)) {
-                    chunk.setBlockState(cursor, ore.getDefaultState());
-                }
-            }
-        }
-    }
-
-    private boolean isCaveWallStone(Chunk chunk, BlockPos pos) {
-        if (chunk.getBlockState(pos).getBlock() != Blocks.STONE) {
-            return false;
-        }
-
-        return chunk.getBlockState(pos.up()).getBlock() == Blocks.AIR
-            || chunk.getBlockState(pos.down()).getBlock() == Blocks.AIR
-            || chunk.getBlockState(pos.north()).getBlock() == Blocks.AIR
-            || chunk.getBlockState(pos.south()).getBlock() == Blocks.AIR
-            || chunk.getBlockState(pos.east()).getBlock() == Blocks.AIR
-            || chunk.getBlockState(pos.west()).getBlock() == Blocks.AIR;
-    }
-
-    /**
-     * Adds a modest second pass of vanilla ore veins after normal population.
-     * This increases ore frequency without replacing the original 1.12.2 ores.
+     * Keeps vanilla ore generation, then converts a controlled proportion of
+     * exposed Overworld stone into ores using the vanilla height bands.
      */
     @Override
     public void populate(int chunkX, int chunkZ) {
         super.populate(chunkX, chunkZ);
-        if (world.provider.getDimension() != 0) {
-            return;
-        }
-
-        Random random = new Random(mix(terrainSeed
-            ^ ((long) chunkX * 341873128712L)
-            ^ ((long) chunkZ * 132897987541L)
-            ^ 0x510E527FADE682D1L));
-
-        addExtraOre(Blocks.COAL_ORE, 17, 26, 0, 128, random, chunkX, chunkZ);
-        addExtraOre(Blocks.IRON_ORE, 9, 16, 0, 64, random, chunkX, chunkZ);
-        // These ores require an iron pickaxe (or better). Increase the
-        // extra-pass attempts fourfold while preserving vanilla vein sizes.
-        addExtraOre(Blocks.GOLD_ORE, 9, 96, 0, 32, random, chunkX, chunkZ);
-        addExtraOre(Blocks.REDSTONE_ORE, 8, 56, 0, 16, random, chunkX, chunkZ);
-        addExtraOre(Blocks.DIAMOND_ORE, 8, 48, 0, 16, random, chunkX, chunkZ);
-        addExtraOre(Blocks.LAPIS_ORE, 7, 4, 0, 32, random, chunkX, chunkZ);
-        addExtraOre(Blocks.EMERALD_ORE, 1, 16, 4, 32, random, chunkX, chunkZ);
-    }
-
-    private void addExtraOre(net.minecraft.block.Block ore, int veinSize, int attempts,
-                             int minY, int maxY, Random random, int chunkX, int chunkZ) {
-        WorldGenMinable generator = new WorldGenMinable(ore.getDefaultState(), veinSize);
-        for (int attempt = 0; attempt < attempts; attempt++) {
-            int x = (chunkX << 4) + random.nextInt(16);
-            int y = minY + random.nextInt(maxY - minY + 1);
-            int z = (chunkZ << 4) + random.nextInt(16);
-            generator.generate(world, random, new BlockPos(x, y, z));
+        if (world.provider.getDimension() == 0) {
+            exposedOreGenerator.generate(chunkX, chunkZ);
         }
     }
 
