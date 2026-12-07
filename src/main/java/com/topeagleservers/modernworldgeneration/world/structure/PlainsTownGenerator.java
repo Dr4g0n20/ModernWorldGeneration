@@ -370,10 +370,10 @@ public class PlainsTownGenerator implements IWorldGenerator {
     private void spawnVillagers(World world, int centerX, int centerZ, long seed) {
         Random random = new Random(seed ^ 0x6C8E9CF570932BD5L);
         int spawned = 0;
-        for (int ring = 0; ring < 3 && spawned < 24; ring++) {
-            int radius = 7 + ring * 3;
+        for (int ring = 0; ring < 4 && spawned < 32; ring++) {
+            int radius = 7 + ring * 4;
             int points = ring == 0 ? 8 : 8;
-            for (int point = 0; point < points && spawned < 24; point++) {
+            for (int point = 0; point < points && spawned < 32; point++) {
                 double angle = (Math.PI * 2.0 * point / points) + ring * 0.31;
                 int x = centerX + (int) Math.round(Math.cos(angle) * radius);
                 int z = centerZ + (int) Math.round(Math.sin(angle) * radius);
