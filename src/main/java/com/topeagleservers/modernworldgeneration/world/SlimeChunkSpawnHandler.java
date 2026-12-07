@@ -1,6 +1,7 @@
 package com.topeagleservers.modernworldgeneration.world;
 
 import java.util.List;
+import java.util.Random;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.monster.EntitySlime;
 import net.minecraft.entity.player.EntityPlayer;
@@ -56,12 +57,28 @@ public class SlimeChunkSpawnHandler {
             int index = (start + offset) % 9;
             int chunkX = centerChunkX - 1 + index % 3;
             int chunkZ = centerChunkZ - 1 + index / 3;
-            if (!world.isSlimeChunk(chunkX, chunkZ)) {
+            if (!isSlimeChunk(world, chunkX, chunkZ)) {
                 continue;
             }
             if (trySpawnInChunk(world, chunkX, chunkZ)) {
                 return;
             }
+        }
+    }
+
+    private boolean isSlimeChunk(World world, int chunkX, int chunkZ) {
+        long seed = world.getSeed()
+            + (long) (chunkX * chunkX * 4987142)
+            + (long) (chunkX * 5947611)
+            + (long) (chunkZ * chunkZ) * 4392871L
+            + (long) (chunkZ * 389711);
+        return new Random(seed ^ 987234911L).nextInt(10) == 0;
+    }
+
+    private static class SizedSlime extends EntitySlime {
+        private SizedSlime(World world, int size) {
+            super(world);
+            setSlimeSize(size, true);
         }
     }
 
@@ -83,8 +100,7 @@ public class SlimeChunkSpawnHandler {
                 continue;
             }
 
-            EntitySlime slime = new EntitySlime(world);
-            slime.setSlimeSize(1 + world.rand.nextInt(2), true);
+            EntitySlime slime = new SizedSlime(world, 1 + world.rand.nextInt(2));
             slime.setLocationAndAngles(x + 0.5D, y, z + 0.5D,
                 world.rand.nextFloat() * 360.0F, 0.0F);
             if (!world.checkNoEntityCollision(slime.getEntityBoundingBox())
