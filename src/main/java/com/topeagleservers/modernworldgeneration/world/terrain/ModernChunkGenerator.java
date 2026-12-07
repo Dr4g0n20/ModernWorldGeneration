@@ -68,6 +68,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         carveLargerCaves(chunk, chunkX, chunkZ);
         addVolumetricOverhangs(chunk, chunkX, chunkZ, heights);
         addFloatingIslands(chunk, chunkX, chunkZ);
+        addCaveOres(chunk, chunkX, chunkZ);
 
         chunk.generateSkylightMap();
         return chunk;
@@ -211,6 +212,89 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
             || block == Blocks.LAPIS_ORE
             || block == Blocks.EMERALD_ORE
             || block == Blocks.QUARTZ_ORE;
+    }
+
+    /**
+     * Places additional ore veins directly into exposed cave walls after all
+     * custom cave carving is complete. Only stone touching cave air is used,
+     * so this pass enriches caves rather than increasing surface ore exposure.
+     */
+    private void addCaveOres(Chunk chunk, int chunkX, int chunkZ) {
+        if (world.provider.getDimension() != 0) {
+            return;
+        }
+
+        Random random = new Random(mix(terrainSeed
+            ^ ((long) chunkX * 341873128712L)
+            ^ ((long) chunkZ * 132897987541L)
+            ^ 0x2F6E2B1D4C3A5967L));
+
+        // Frequent common ores, with progressively fewer precious-ore veins.
+        addCaveOreVeins(chunk, Blocks.COAL_ORE, 28, 5, 9, 8, 128, random);
+        addCaveOreVeins(chunk, Blocks.IRON_ORE, 20, 5, 8, 8, 64, random);
+        addCaveOreVeins(chunk, Blocks.GOLD_ORE, 10, 4, 7, 5, 32, random);
+        addCaveOreVeins(chunk, Blocks.REDSTONE_ORE, 9, 4, 7, 5, 16, random);
+        addCaveOreVeins(chunk, Blocks.LAPIS_ORE, 6, 4, 7, 5, 32, random);
+        addCaveOreVeins(chunk, Blocks.DIAMOND_ORE, 6, 3, 6, 5, 16, random);
+        addCaveOreVeins(chunk, Blocks.EMERALD_ORE, 2, 2, 4, 4, 32, random);
+    }
+
+    private void addCaveOreVeins(Chunk chunk, net.minecraft.block.Block ore,
+                                 int attempts, int minVeinSize, int maxVeinSize,
+                                 int minY, int maxY, Random random) {
+        for (int attempt = 0; attempt < attempts; attempt++) {
+            BlockPos start = null;
+
+            // Find a stone block that is visibly part of a cave wall.
+            for (int search = 0; search < 80 && start == null; search++) {
+                int x = 1 + random.nextInt(14);
+                int y = minY + random.nextInt(maxY - minY + 1);
+                int z = 1 + random.nextInt(14);
+                BlockPos candidate = new BlockPos((chunk.x << 4) + x, y, (chunk.z << 4) + z);
+                if (isCaveWallStone(chunk, candidate)) {
+                    start = candidate;
+                }
+            }
+
+            if (start == null) {
+                continue;
+            }
+
+            int veinSize = minVeinSize + random.nextInt(maxVeinSize - minVeinSize + 1);
+            BlockPos cursor = start;
+            for (int placed = 0; placed < veinSize; placed++) {
+                // Small random walks create irregular, exposed clusters.
+                BlockPos candidate = cursor.add(
+                    random.nextInt(3) - 1,
+                    random.nextInt(3) - 1,
+                    random.nextInt(3) - 1
+                );
+                if (candidate.getY() >= minY && candidate.getY() <= maxY
+                    && candidate.getX() > (chunk.x << 4)
+                    && candidate.getX() < (chunk.x << 4) + 15
+                    && candidate.getZ() > (chunk.z << 4)
+                    && candidate.getZ() < (chunk.z << 4) + 15
+                    && isCaveWallStone(chunk, candidate)) {
+                    chunk.setBlockState(candidate, ore.getDefaultState());
+                    cursor = candidate;
+                } else if (isCaveWallStone(chunk, cursor)) {
+                    chunk.setBlockState(cursor, ore.getDefaultState());
+                }
+            }
+        }
+    }
+
+    private boolean isCaveWallStone(Chunk chunk, BlockPos pos) {
+        if (chunk.getBlockState(pos).getBlock() != Blocks.STONE) {
+            return false;
+        }
+
+        return chunk.getBlockState(pos.up()).getBlock() == Blocks.AIR
+            || chunk.getBlockState(pos.down()).getBlock() == Blocks.AIR
+            || chunk.getBlockState(pos.north()).getBlock() == Blocks.AIR
+            || chunk.getBlockState(pos.south()).getBlock() == Blocks.AIR
+            || chunk.getBlockState(pos.east()).getBlock() == Blocks.AIR
+            || chunk.getBlockState(pos.west()).getBlock() == Blocks.AIR;
     }
 
     /**
