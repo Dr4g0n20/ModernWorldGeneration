@@ -14,6 +14,7 @@ import com.topeagleservers.modernworldgeneration.world.VillageLifeHandler;
 import com.topeagleservers.modernworldgeneration.world.SlimeChunkSpawnHandler;
 import com.topeagleservers.modernworldgeneration.world.MobSpawnCapHandler;
 import com.topeagleservers.modernworldgeneration.world.MobSpawnGroupHandler;
+import com.topeagleservers.modernworldgeneration.world.StructureLootHandler;
 import com.topeagleservers.modernworldgeneration.command.CommandLocateTown;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
@@ -36,6 +37,7 @@ public class ModernWorldGeneration {
         GameRegistry.registerWorldGenerator(new PlainsTownGenerator(), 20);
         MinecraftForge.EVENT_BUS.register(new VillageLifeHandler());
         MinecraftForge.EVENT_BUS.register(new SlimeChunkSpawnHandler());
+        MinecraftForge.EVENT_BUS.register(new StructureLootHandler());
 
         // Independent natural-spawn caps for each mob class around each player.
         Configuration config = new Configuration(
