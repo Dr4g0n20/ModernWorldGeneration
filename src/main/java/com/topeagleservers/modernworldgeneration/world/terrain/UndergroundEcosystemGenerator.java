@@ -41,7 +41,7 @@ public class UndergroundEcosystemGenerator {
             int y = 10 + random.nextInt(49);
             BlockPos floor = new BlockPos(x, y, z);
 
-            if (!isCaveFloor(chunk, floor)) {
+            if (!isCaveFloor(chunk, floor) && !isSunlitPlantableFloor(chunk, floor)) {
                 continue;
             }
 
@@ -67,7 +67,7 @@ public class UndergroundEcosystemGenerator {
 
                 BlockPos ground = new BlockPos(px, py, pz);
                 BlockPos plant = ground.up();
-                if (hasDirectSkyAccess(chunk, plant)) {
+                if (sunlit && hasDirectSkyAccess(chunk, plant)) {
                     placeSunlitPlant(chunk, ground, plant, random);
                 } else if (random.nextInt(100) < 68) {
                     placeMushroom(chunk, plant, random);
@@ -105,11 +105,18 @@ public class UndergroundEcosystemGenerator {
             int x = center.getX() + random.nextInt(radius * 2 + 1) - radius;
             int z = center.getZ() + random.nextInt(radius * 2 + 1) - radius;
             BlockPos ground = new BlockPos(x, center.getY(), z);
-            if (!isCaveFloor(chunk, ground) || !hasDirectSkyAccess(chunk, ground.up())) {
+            if (!isSunlitPlantableFloor(chunk, ground)) {
                 continue;
             }
             placeSunlitPlant(chunk, ground, ground.up(), random);
         }
+    }
+
+    private boolean isSunlitPlantableFloor(Chunk chunk, BlockPos ground) {
+        return isNaturalGround(chunk.getBlockState(ground).getBlock())
+            && chunk.getBlockState(ground.up()).getBlock() == Blocks.AIR
+            && chunk.getBlockState(ground.up(2)).getBlock() == Blocks.AIR
+            && hasDirectSkyAccess(chunk, ground.up());
     }
 
     private void placeSunlitPlant(Chunk chunk, BlockPos ground, BlockPos plant, Random random) {
