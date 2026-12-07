@@ -98,7 +98,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
         options.addProperty("woodlandMansionDistance", 54);
         options.addProperty("woodlandMansionSeparation", 13);
         options.addProperty("strongholdCount", 384);
-        options.addProperty("mineshaftChance", 0.012);
+        options.addProperty("mineshaftChance", 0.03);
         return GSON.toJson(options);
     }
 
@@ -115,7 +115,7 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                     ^ ((long) sourceZ * 132897987541L)
                     ^ 0x6A09E667F3BCC909L);
                 Random random = new Random(caveSeed);
-                int systems = 2 + random.nextInt(2);
+                int systems = 3 + random.nextInt(2);
 
                 for (int system = 0; system < systems; system++) {
                     double x = sourceX * 16 + random.nextInt(16);
@@ -123,8 +123,8 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                     double z = sourceZ * 16 + random.nextInt(16);
                     double yaw = random.nextDouble() * Math.PI * 2.0;
                     double pitch = (random.nextDouble() - 0.5) * 0.35;
-                    int length = 50 + random.nextInt(51);
-                    double radius = 4.0 + random.nextDouble() * 2.8;
+                    int length = 75 + random.nextInt(66);
+                    double radius = 5.0 + random.nextDouble() * 3.5;
 
                     for (int step = 0; step < length; step++) {
                         yaw += (random.nextDouble() - 0.5) * 0.28;
@@ -140,6 +140,42 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                         double radiusY = radius * (0.75 + random.nextDouble() * 0.35) * chamber;
                         double radiusZ = radius * chamber;
                         carveCaveSphere(chunk, chunkX, chunkZ, x, y, z, radiusX, radiusY, radiusZ);
+                    }
+
+                    // Large chambers branch off the main tunnels. Some low
+                    // chambers become underground lakes with occasional falls.
+                    if (system == 0 && random.nextInt(3) == 0) {
+                        double roomX = x;
+                        double roomY = 12 + random.nextInt(54);
+                        double roomZ = z;
+                        double roomRadiusX = 11.0 + random.nextDouble() * 9.0;
+                        double roomRadiusY = 6.0 + random.nextDouble() * 5.0;
+                        double roomRadiusZ = 11.0 + random.nextDouble() * 9.0;
+                        carveCaveSphere(chunk, chunkX, chunkZ, roomX, roomY, roomZ,
+                            roomRadiusX, roomRadiusY, roomRadiusZ);
+
+                        if (roomY < 55 && random.nextInt(3) != 0) {
+                            int lakeFloor = Math.max(7, (int) Math.floor(roomY - roomRadiusY * 0.72));
+                            int waterLine = Math.max(lakeFloor + 1,
+                                (int) Math.floor(roomY - roomRadiusY * 0.25));
+                            fillUndergroundLake(chunk, chunkX, chunkZ, roomX, roomZ,
+                                roomRadiusX * 0.72, roomRadiusZ * 0.72, lakeFloor, waterLine);
+
+                            if (random.nextInt(4) == 0) {
+                                double fallX = roomX + roomRadiusX * 0.32;
+                                double fallZ = roomZ;
+                                int fallTop = (int) Math.floor(roomY + roomRadiusY * 0.55);
+                                for (int fallY = waterLine + 1; fallY <= fallTop; fallY++) {
+                                    carveCaveSphere(chunk, chunkX, chunkZ, fallX, fallY, fallZ,
+                                        1.15, 1.15, 1.15);
+                                    BlockPos waterPos = new BlockPos((int) Math.floor(fallX),
+                                        fallY, (int) Math.floor(fallZ));
+                                    if (chunk.getBlockState(waterPos).getBlock() == Blocks.AIR) {
+                                        chunk.setBlockState(waterPos, Blocks.WATER.getDefaultState());
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     // A deterministic subset of cave systems gets a winding
@@ -161,6 +197,31 @@ public class ModernChunkGenerator extends ChunkGeneratorOverworld {
                         }
                         carveCaveSphere(chunk, chunkX, chunkZ, shaftX, surfaceY, shaftZ,
                             3.0, 3.0, 3.0);
+                    }
+                }
+            }
+        }
+    }
+
+    private void fillUndergroundLake(Chunk chunk, int chunkX, int chunkZ,
+                                      double centerX, double centerZ,
+                                      double radiusX, double radiusZ,
+                                      int floorY, int waterLine) {
+        int minX = Math.max(chunkX << 4, (int) Math.floor(centerX - radiusX));
+        int maxX = Math.min((chunkX << 4) + 15, (int) Math.ceil(centerX + radiusX));
+        int minZ = Math.max(chunkZ << 4, (int) Math.floor(centerZ - radiusZ));
+        int maxZ = Math.min((chunkZ << 4) + 15, (int) Math.ceil(centerZ + radiusZ));
+        for (int z = minZ; z <= maxZ; z++) {
+            for (int x = minX; x <= maxX; x++) {
+                double dx = (x + 0.5 - centerX) / radiusX;
+                double dz = (z + 0.5 - centerZ) / radiusZ;
+                if (dx * dx + dz * dz > 0.82) {
+                    continue;
+                }
+                for (int y = floorY; y <= waterLine; y++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    if (chunk.getBlockState(pos).getBlock() == Blocks.AIR) {
+                        chunk.setBlockState(pos, Blocks.WATER.getDefaultState());
                     }
                 }
             }
