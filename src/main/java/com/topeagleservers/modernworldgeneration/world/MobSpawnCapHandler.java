@@ -35,7 +35,7 @@ public class MobSpawnCapHandler {
             return;
         }
 
-        EntityLiving spawning = event.getEntityLiving();
+        EntityLiving spawning = (EntityLiving) event.getEntityLiving();
         int cap = spawning instanceof IMob ? hostileCap : passiveCap;
         if (cap <= 0) {
             return;
