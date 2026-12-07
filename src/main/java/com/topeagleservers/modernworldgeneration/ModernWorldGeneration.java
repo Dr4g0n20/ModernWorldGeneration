@@ -2,6 +2,7 @@ package com.topeagleservers.modernworldgeneration;
 
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
@@ -12,6 +13,7 @@ import com.topeagleservers.modernworldgeneration.world.ModernWorldType;
 import com.topeagleservers.modernworldgeneration.world.VillageLifeHandler;
 import com.topeagleservers.modernworldgeneration.world.SlimeChunkSpawnHandler;
 import com.topeagleservers.modernworldgeneration.world.MobSpawnCapHandler;
+import com.topeagleservers.modernworldgeneration.world.MobSpawnGroupHandler;
 import com.topeagleservers.modernworldgeneration.command.CommandLocateTown;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
@@ -50,6 +52,12 @@ public class ModernWorldGeneration {
         }
         MobSpawnCapHandler.configure(hostileCap, passiveCap, radius);
         MinecraftForge.EVENT_BUS.register(new MobSpawnCapHandler());
+    }
+
+    @Mod.EventHandler
+    public void init(FMLInitializationEvent event) {
+        // Vanilla biome spawn lists define natural pack sizes.
+        MobSpawnGroupHandler.applyGroupSizes();
     }
 
     @Mod.EventHandler
